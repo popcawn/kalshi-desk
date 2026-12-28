@@ -202,13 +202,18 @@ function sold(i){ const p0=POS.positions[i]; if(!p0) return false; const x=posIn
 // one positions file: read the newest copy, change it, write it back (this browser first, then GitHub when a token is set)
 async function save(change){ const t=tok(), url=`https://api.github.com/repos/${REPO}/contents/data/positions.json`, H={Authorization:`Bearer ${t}`,Accept:"application/vnd.github+json"};
   const apply=base=>{ const p=JSON.parse(JSON.stringify(base)); p.positions=p.positions||[]; p.closed=p.closed||[]; change(p); p.updated=new Date().toISOString(); return p; };
-  if(!t){ POS=apply(POS); try{ localStorage.setItem("kd_pos",JSON.stringify(POS)); }catch(e){} render(); say('Saved in this browser only. Add a <a href="#" onclick="return openTok()">GitHub token</a> to keep it on every device.'); return; }
+  // (2026-12-28, user: "cant set bankrolls says i need a token") a token that doesn't cover this site must not block the save: keep it in
+  // this browser and say how to make it stick everywhere. The Champions site's token lives in the same browser storage but only covers that site.
+  const here=why=>{ POS=apply(POS); try{ localStorage.setItem("kd_pos",JSON.stringify(POS)); }catch(e){} render(); say(`<span class="g">Saved in this browser.</span> ${why}`); };
+  if(!t){ here('Add a <a href="#" onclick="return openTok()">GitHub token</a> to keep it on every device.'); return; }
+  const NEED="To keep it on every device, add the repository <b>popcawn/kalshi-desk</b> to your GitHub token (Contents and Actions: read and write).";
   for(let a=0;a<3;a++){ let sha, base=POS; const g=await fetch(url+"?ref=main&t="+Date.now(),{headers:H});
     if(g.ok){ const j=await g.json(); sha=j.sha; try{ const r=JSON.parse(decodeURIComponent(escape(atob(String(j.content||"").replace(/\s/g,""))))); if(!POS.updated||(r.updated&&Date.parse(r.updated)>=Date.parse(POS.updated))) base=r; }catch(e){} }
-    else if(g.status!==404) throw new Error(g.status===401||g.status===403?"Your GitHub token can't read popcawn/kalshi-desk. Add that repository to the token (Contents: read and write).":`GitHub said ${g.status}`);
+    else if(g.status===401||g.status===403){ here(NEED); return; }
+    else if(g.status!==404) throw new Error(`GitHub said ${g.status}`);
     const next=apply(base), r=await fetch(url,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:`positions: saved from the site ${next.updated.slice(0,10)}`,content:btoa(unescape(encodeURIComponent(JSON.stringify(next,null,1)+"\n"))),sha,branch:"main"})});
     if(r.ok){ POS=next; try{ localStorage.setItem("kd_pos",JSON.stringify(POS)); }catch(e){} render(); say('<span class="g">Saved.</span>'); return; }
-    if(r.status===409) continue; throw new Error(r.status===401||r.status===403||r.status===404?"GitHub refused the save. The token needs popcawn/kalshi-desk with Contents: read and write.":`GitHub said ${r.status}`); }
+    if(r.status===409) continue; if(r.status===401||r.status===403||r.status===404){ here(NEED); return; } throw new Error(`GitHub said ${r.status}`); }
   throw new Error("GitHub kept changing under the save. Try again."); }
 async function refresh(){ if(!tok()){ openTok(); return; } const b=$("rf"), was=K&&K.at; b.disabled=true; say("Asking for fresh prices…");
   try{ const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/prices.yml/dispatches`,{method:"POST",headers:{Authorization:`Bearer ${tok()}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({ref:"main"})});
