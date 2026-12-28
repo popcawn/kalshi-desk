@@ -146,25 +146,29 @@ function build(){ const out={buy:[],book:[],limit:[],held:[]}, bank=POS.bankroll
     const vp=new Set((d.value_plays||[]).map(x=>x.name)), q=TESTED.has(k)?0.5:0.25;
     for(const t of d.teams){ const kind=t.verdict&&t.verdict.kind; if(!(kind==="best"||kind==="value"||vp.has(t.name))) continue;
       const mk=kb.teams[t.name]; if(!mk) continue; const p=C.p[t.name]||0, u=C.used[t.name]||0, bb=bestBook(t,d);
-      const size=(u,c)=>{ const dd=1/c, f=(u*dd-1)/(dd-1); return f>0?Math.floor(q*f*bank*4)/4:0; };
+      // BUY MORE (2026-12-28, user: "will the board actively tell me to buy more or sell"): the target is sized on cash + what this position
+      // cost, and what is already paid comes off it. So a bought pick leaves the Buy list, and comes back as "buy more" only when the price
+      // drops, the board's chance rises or the bankroll grows. Before, a held pick kept asking for the full stake again.
+      const mine=POS.positions.find(x=>x.ticker===mk.t), paid=mine?mine.shares*mine.cost:0;
+      const size=(u,c)=>{ const dd=1/c, f=(u*dd-1)/(dd-1); return f>0?Math.max(0,Math.floor((q*f*(bank+paid)-paid)*4)/4):0; };
       const r={k,team:t.name,show:t.fair_pct!=null?+t.fair_pct:100*p,lg:(K.names&&K.names[k])||d.sport||k,p,u,mk,bb,ask:mk.ask,bid:mk.bid,ticker:mk.t,share:SH.tot?(SH.by[k+"|"+t.name]||0)/SH.tot:0};
       const wide=!(mk.ask>0)||(mk.ask-mk.bid>=0.05&&(mk.ask-mk.bid)/mk.ask>=0.25);
       if(wide){ // an offer between the buyers and the sellers: still +10% on the cautious chance, and never more than the sportsbook's price
         let L=null; for(let c=Math.floor((mk.bid+(mk.ask||mk.bid+0.2))/2*100);c>Math.round(mk.bid*100);c--){ if(u/cost(c/100)-1>=MINVAL&&(!bb||cost(c/100)<=bb.c)){ L=c/100; break; } }
         r.cost=cost(mk.ask>0?mk.ask:mk.bid+0.2); r.val=p/r.cost-1;
         if(L==null){ if(bb&&p/bb.c-1>=MINVAL) out.book.push(r); continue; }
-        r.limit=L; r.stake=size(u,cost(L)); r.sh=Math.floor(r.stake/cost(L)); if(r.stake<1) continue;
+        r.limit=L; r.stake=size(u,cost(L)); r.sh=Math.floor(r.stake/cost(L)); r.mine=mine; if(r.stake<1){ if(mine){ r.why="you hold the full stake"; out.held.push(r); } continue; }
         if(BOOKS_ONLY.has(k)){ r.why="NFL board hasn't beaten real prices"; out.held.push(r); }
         else if(r.share>=MAXSHARE){ r.why=`already ${Math.round(100*r.share)}% of your open stakes`; out.held.push(r); }
         else out.limit.push(r);
         continue; }
       r.cost=cost(mk.ask); r.val=p/r.cost-1; if(r.val<MINVAL&&!(bb&&p/bb.c-1>=MINVAL)) continue;
-      r.stake=size(u,r.cost); r.stakeB=Math.max(0,Math.floor(q*((p/r.cost-1)/(1/r.cost-1))*bank*4)/4); r.sh=Math.floor(r.stake/r.cost);
+      r.mine=mine; r.stake=size(u,r.cost); r.stakeB=size(p,r.cost); r.sh=Math.floor(r.stake/r.cost);
       if(BOOKS_ONLY.has(k)){ if(r.val>=MINVAL){ r.why="NFL board hasn't beaten real prices"; out.held.push(r); } continue; }
       if(bb&&bb.c<r.cost-0.0005){ out.book.push(r); continue; }
       if(r.val<MINVAL) continue;
       if(r.share>=MAXSHARE){ r.why=`already ${Math.round(100*r.share)}% of your open stakes`; out.held.push(r); continue; }
-      if(r.stake<1||r.sh<1){ r.why="no value once the books' odds are mixed in"; out.held.push(r); continue; }
+      if(r.stake<1||r.sh<1){ r.why=mine?"you hold the full stake":"no value once the books' odds are mixed in"; out.held.push(r); continue; }
       out.buy.push(r); } }
   out.buy.sort((a,b)=>b.stake-a.stake); out.book.sort((a,b)=>b.p-a.p); out.held.sort((a,b)=>b.p-a.p); return out; }
 
@@ -192,8 +196,8 @@ function prow(r,kind,i,rank){ const id=kind+"|"+r.k+"|"+r.team; IDX[id]=r; const
   const kal=kind==="limit"?`<span class="mb">${Math.round(r.bid*100)}–${r.ask>0?c1(r.ask):"?"}</span>${KAL}<span class="dl">buyers – sellers</span>`:`<span class="${kind==="buy"?"mb":"m"}">${c1(r.ask)}</span>${KAL}<span class="dl">${c1(r.cost)} with fees</span>`;
   const book=r.bb?`<span class="${kind==="book"?"mb":"m"}">${c1(r.bb.c)}</span>${bchip(r.bb.book)}<span class="dl">${fmtA(r.bb.o)}</span>`:`<span class="m">—</span>`;
   const stake=kind==="buy"||kind==="limit"?`<span class="mb">${usd(r.stake)}</span><span class="dl">${r.sh.toLocaleString("en-US")} shares · pays ${usd(r.sh)}</span>`:`<span class="m">—</span>`;
-  const tag=kind==="held"?(/^already/.test(r.why)?`${Math.round(100*r.share)}% of your stakes`:/NFL/.test(r.why)?"NFL: not a bet":"no value, cautious"):"";
-  const vd=kind==="buy"?`<span class="vd ${i===0?"best":"value"}">${i===0?"★ BUY":"buy"} ≤ ${c1(r.ask)} +${Math.round(100*r.val)}%</span>`:kind==="limit"?`<span class="vd trap">offer ${c1(r.limit)}</span>`:kind==="book"?`<span class="vd np">${esc(r.bb.book)} ${fmtA(r.bb.o)}</span>`:`<span class="vd fade">${esc(tag)}</span>`;
+  const tag=kind==="held"?(/^already/.test(r.why)?`${Math.round(100*r.share)}% of your stakes`:/NFL/.test(r.why)?"NFL: not a bet":/^you hold/.test(r.why)?"full stake held":"no value, cautious"):"";
+  const vd=kind==="buy"?`<span class="vd ${i===0?"best":"value"}">${r.mine?(i===0?"★ BUY MORE":"buy more"):i===0?"★ BUY":"buy"} ≤ ${c1(r.ask)} +${Math.round(100*r.val)}%</span>`:kind==="limit"?`<span class="vd trap">offer ${c1(r.limit)}</span>`:kind==="book"?`<span class="vd np">${esc(r.bb.book)} ${fmtA(r.bb.o)}</span>`:`<span class="vd fade">${esc(tag)}</span>`;
   let det=""; if(open){ const q=TESTED.has(r.k)?"half":"a quarter";
     if(kind==="buy") det=`The board gives <b>${esc(r.team)}</b> ${pc(r.show)} and Kalshi sells it at ${c1(r.ask)} a share (${c1(r.cost)} with fees)${r.bb?`, cheaper than ${esc(r.bb.book)} at ${c1(r.bb.c)}`:""}. The stake is ${q} of Kelly on the cautious chance of ${pc(r.p>0?r.u/r.p*r.show:100*r.u)}: <b>${usd(r.stake)}</b>. On the board alone it would be <b>${usd(r.stakeB)}</b>.${r.mk.size<r.sh?` Only ${r.mk.size.toLocaleString("en-US")} shares are for sale at this price.`:""}<div class="acts"><button class="btn sm" onclick="event.stopPropagation();bought('${id.replace(/'/g,"\\'")}')">I bought it — log it</button></div>`;
     else if(kind==="limit") det=`Buyers offer ${c1(r.bid)} and sellers want ${r.ask>0?c1(r.ask):"nothing yet"}, so buying at the asking price is poor value. Place a limit order at <b>${c1(r.limit)}</b> for <b>${usd(r.stake)}</b> (${r.sh} shares). It may never fill.${r.bb?` ${esc(r.bb.book)}'s last price works out to ${c1(r.bb.c)} a share.`:""}<div class="acts"><button class="btn sm" onclick="event.stopPropagation();bought('${id.replace(/'/g,"\\'")}')">It filled — log it</button></div>`;
@@ -247,7 +251,7 @@ function viewMarkets(){ const keys=Object.keys(K.boards).filter(k=>K.boards[k].t
 
 function posInfo(p){ const tk=K.tickers&&K.tickers[p.ticker], bid=tk?tk.bid:null, d=B[p.k], t=d&&(d.teams||[]).find(x=>x.name===p.team);
   const champ=d&&(typeof d.champion==="string"&&d.champion?d.champion:null), alive=d?(d.teams||[]).filter(x=>x.alive===true).length:0;
-  let st="Hold to the end", cls="";
+  const more=ROWS&&ROWS.buy.find(r=>r.ticker===p.ticker); let st=more?`Buy more: ${usd(more.stake)} at ${c1(more.ask)} or less`:"Hold to the end", cls=more?"up":"";
   if(champ) { st=champ===p.team?`Won — pays ${usd(p.shares)}`:"Lost"; cls=champ===p.team?"g":"r"; }
   else if(t&&t.alive===false){ st="Out"; cls="r"; }
   else if(d&&alive===2&&t&&t.alive===true){ st=`In the final — your call: selling now pays ${bid!=null?usd(p.shares*bid):"?"}, winning pays ${usd(p.shares)}`; cls="w"; }
