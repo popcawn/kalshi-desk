@@ -1,68 +1,91 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kalshi desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%2318B894%22/%3E%3Cpath%20d%3D%22M9.5%207.5v17M9.5%2017.5l8-10M12.6%2014.2l6.6%2010.3%22%20stroke%3D%22%2306231d%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M24.2%206.2v7.2M20.6%209.8h7.2%22%20stroke%3D%22%2306231d%22%20stroke-width%3D%222.7%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0d12;--card:#11151c;--line:#232a35;--ink:#e9edf2;--ink2:#a7b0bd;--ink3:#6f7a89;--good:#3ddc84;--warn:#e0a106;--bad:#ff6b6b}
+/* the Champions site's look (2026-12-28, user: "upgrade the look of the site, model after blueprint site"): same colour tokens, fonts,
+   header, summary strip, folding tier panels, team rows, book chips, verdict tags and side panel. Light / dark follows the device, or the
+   Champions site's Theme switch (same browser storage, bp_theme). */
+:root{ color-scheme:light;
+  --bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--line:#e2e5ea;--line2:#cdd3db;--ink:#0d1117;--ink2:#444e5c;--ink3:#5f6b7c;
+  --good:#087f4d;--goodbg:#e1f4ea;--bad:#c92a3a;--badbg:#fdebed;--warn:#946200;--warnbg:#fbf0d6;--accent:#2563eb;
+  --head:"Space Grotesk",Inter,system-ui,sans-serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --dkfg:#2E8A18;--dkbg:#F0FBEC;--dkln:#3FB423;--fdfg:#0B6FCC;--fdbg:#EAF4FF;--fdln:#1493FF;--mgfg:#8A6A2C;--mgbg:#FBF6EC;--mgln:#B9975B;--scfg:#1A1A1A;--scbg:#F1F1F1;--scln:#1A1A1A;
+  --czfg:#1E3A6E;--czbg:#EDF1F8;--czln:#1E3A6E;--fafg:#B5122B;--fabg:#FDECEF;--faln:#E31837;--kafg:#0B7F6A;--kabg:#E4F7F2;--kaln:#18B894 }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ color-scheme:dark;
+  --bg:#0a0d12;--panel:#11151c;--panel2:#171c25;--line:#222a36;--line2:#323c4b;--ink:#e9edf2;--ink2:#aab4c2;--ink3:#818c9b;
+  --good:#3fcf8e;--goodbg:#0f2a1f;--bad:#ff6f7d;--badbg:#35171c;--warn:#e5b454;--warnbg:#2f2510;--accent:#74a9ff;
+  --dkfg:#6BE04E;--dkbg:#10240C;--dkln:#3FB423;--fdfg:#6CB8FF;--fdbg:#0B1E33;--fdln:#1493FF;--mgfg:#DCC08A;--mgbg:#2A2112;--mgln:#B9975B;--scfg:#F2F2F2;--scbg:#000;--scln:#BDBDBD;
+  --czfg:#A7BDE6;--czbg:#111A2C;--czln:#4C6CAB;--fafg:#FF7C8E;--fabg:#2E0F14;--faln:#E31837;--kafg:#5EE6C8;--kabg:#0B2622;--kaln:#18B894 } }
+:root[data-theme="dark"]{ color-scheme:dark;
+  --bg:#0a0d12;--panel:#11151c;--panel2:#171c25;--line:#222a36;--line2:#323c4b;--ink:#e9edf2;--ink2:#aab4c2;--ink3:#818c9b;
+  --good:#3fcf8e;--goodbg:#0f2a1f;--bad:#ff6f7d;--badbg:#35171c;--warn:#e5b454;--warnbg:#2f2510;--accent:#74a9ff;
+  --dkfg:#6BE04E;--dkbg:#10240C;--dkln:#3FB423;--fdfg:#6CB8FF;--fdbg:#0B1E33;--fdln:#1493FF;--mgfg:#DCC08A;--mgbg:#2A2112;--mgln:#B9975B;--scfg:#F2F2F2;--scbg:#000;--scln:#BDBDBD;
+  --czfg:#A7BDE6;--czbg:#111A2C;--czln:#4C6CAB;--fafg:#FF7C8E;--fabg:#2E0F14;--faln:#E31837;--kafg:#5EE6C8;--kabg:#0B2622;--kaln:#18B894 }
 *{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,"Segoe UI",Arial,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:22px 26px 40px}
-.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
-.top h1{font-size:19px;margin:0} .top .sub{color:var(--ink3);font-size:12.5px}
-.top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pill{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--ink2);background:none;font-family:inherit} .pill b{color:var(--ink)} button.pill{cursor:pointer} .pill.set{border-color:var(--warn);color:var(--warn)}
-.btn{background:var(--ink);color:var(--bg);border:0;border-radius:9px;padding:7px 13px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer} .btn:disabled{opacity:.5;cursor:default}
-.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);font-weight:600} .btn.sm{padding:4px 9px;font-size:12px}
-.msg{font-size:12.5px;color:var(--ink2);padding:8px 2px 0;min-height:8px} .msg .r{color:var(--bad)} .msg .g{color:var(--good)}
-.sum{display:flex;gap:26px;flex-wrap:wrap;padding:12px 2px 4px;font-size:13px;color:var(--ink2)} .sum b{font-size:20px;color:var(--ink);margin-right:6px;font-weight:700} .sum .g b{color:var(--good)}
-h2{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:22px 0 4px;font-weight:700}
-h2 span{text-transform:none;letter-spacing:0;font-weight:500;margin-left:8px}
-.grid{display:grid;grid-template-columns:2.3fr .9fr .8fr .75fr 1.25fr .8fr .95fr 1.05fr 1.55fr;gap:0 10px;align-items:center}
-.hd{font-size:11px;color:var(--ink3);font-weight:600;padding:6px 0;border-bottom:1px solid var(--line)} .hd>*{text-align:right} .hd>:first-child{text-align:left}
-.rw{padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums} .rw>*{text-align:right;min-width:0} .rw>:first-child{text-align:left}
-.tm b{font-size:14.5px;display:block} .tm span{display:block;font-size:11.5px;color:var(--ink3)}
-.big{font-size:16px;font-weight:700} .dim{color:var(--ink3);font-size:11.5px;display:block} .lab{display:none;font-size:10.5px;color:var(--ink3)}
-.g{color:var(--good)} .w{color:var(--warn)} .r{color:var(--bad)} .mut{color:var(--ink2)}
-.go{display:inline-block;background:color-mix(in srgb,var(--good) 16%,transparent);border:1px solid color-mix(in srgb,var(--good) 45%,transparent);color:var(--good);border-radius:8px;padding:5px 10px;font-weight:700;font-size:12.5px;white-space:nowrap}
-.two{display:grid;grid-template-columns:1.08fr .92fr;gap:34px}
-.li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px} .li>span{color:var(--ink2);text-align:right} .li b{font-weight:600}
-.pgrid{display:grid;grid-template-columns:1.7fr .7fr .7fr .8fr 1fr 1fr;gap:0 10px;align-items:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink2)}
-.note{color:var(--ink3);font-size:12px;margin-top:8px;line-height:1.5} .empty{color:var(--ink3);font-size:13px;padding:10px 2px}
-.spark{width:100%;height:54px;margin-top:10px;display:block}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--bg);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit} a{color:var(--accent)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;min-height:48px;padding:0 28px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.brand{font:700 17px var(--head);letter-spacing:-.2px;margin-right:16px;color:var(--ink);text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:9px} .logo{width:24px;height:24px;flex:none}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none} nav::-webkit-scrollbar{display:none}
+.tab{font-size:13.5px;font-weight:600;color:var(--ink2);padding:7px 12px;border-radius:8px;border:0;background:none;cursor:pointer;white-space:nowrap;text-decoration:none} .tab.on{background:var(--ink);color:var(--bg)}
+.hsp{margin-left:auto} .ib{margin-left:8px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;color:var(--ink2);font-size:16px;background:var(--panel);cursor:pointer;flex:none} .ib:disabled{opacity:.5}
+.ib.spin{animation:sp 1s linear infinite} @keyframes sp{to{transform:rotate(360deg)}}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;padding:0 28px 60px;max-width:1500px;margin:0 auto}
+.strip{display:flex;gap:4px 24px;flex-wrap:wrap;align-items:baseline;margin:14px 0 6px}
+.stat{display:flex;align-items:baseline;gap:7px} .stat small{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);white-space:nowrap} .stat b{font:700 16px var(--head);letter-spacing:-.1px;white-space:nowrap} .stat .g{color:var(--good)} button.stat{background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.meta{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--ink3);margin-bottom:10px} .meta b{color:var(--ink2);font-weight:600}
+.sig{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);white-space:nowrap} .sig::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good)}
+.chipb{border:1px solid color-mix(in srgb,var(--warn) 55%,transparent);color:var(--warn);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;background:none;cursor:pointer}
+.msg{font-size:12.5px;color:var(--ink2);margin:0 0 8px;min-height:2px} .msg .r{color:var(--bad)} .msg .g{color:var(--good)}
+.cols,.tm{display:grid;grid-template-columns:30px minmax(0,2.5fr) .7fr 1.1fr 1.15fr 1.45fr 1.45fr 16px;gap:0 10px;align-items:center}
+.cols.mk,.tm.mk{grid-template-columns:30px minmax(0,2.4fr) .8fr 1.3fr 1.3fr 1.3fr}
+.cols.ps,.tm.ps{grid-template-columns:minmax(0,2.2fr) .7fr .7fr .8fr .9fr .9fr 1fr 16px}
+.cols.cl,.tm.cl{grid-template-columns:minmax(0,2.2fr) .7fr .7fr .8fr .9fr 1fr}
+.cols{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);padding:4px 14px 8px} .cols>*{text-align:right} .cols>.l{text-align:left}
+.tierbox{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:10px;overflow:hidden}
+.tier{display:flex;align-items:center;gap:9px;padding:10px 14px;cursor:pointer;list-style:none;font:700 14px var(--head);color:var(--ink)} .tier::-webkit-details-marker{display:none}
+.tier .n{font:500 12.5px var(--mono);color:var(--ink2);background:var(--panel2);border-radius:6px;padding:1px 7px} .tier .cnt{margin-left:auto;font:500 12.5px var(--sans);color:var(--ink3);text-align:right}
+.tier::after{content:"";display:block;width:6px;height:6px;border-right:1.5px solid var(--ink3);border-bottom:1.5px solid var(--ink3);transform:rotate(45deg);transition:transform .15s;margin:0 3px 3px 4px;flex:none} details[open]>.tier::after{transform:rotate(-135deg);margin:3px 3px 0 4px}
+.tm{padding:9px 14px;border-top:1px solid var(--line);cursor:pointer} .tm.flat{cursor:default} .tm>*{text-align:right;min-width:0} .tm>.l{text-align:left}
+.rk{font:500 12.5px var(--mono);color:var(--ink3)} .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .who b{font:600 14.5px var(--sans)} .who span{color:var(--ink3);font-size:12.5px;margin-left:7px}
+.m{font:500 13.5px var(--mono);color:var(--ink2)} .mb{font:700 14px var(--mono);color:var(--ink)} .dl{display:block;font:500 11px var(--sans);color:var(--ink3);white-space:nowrap} .up{color:var(--good)} .dn{color:var(--ink2)}
+.bkc{font:700 10.5px var(--mono);padding:0 4px;border-radius:4px;border:1.5px solid var(--line2);line-height:14px;display:inline-block;vertical-align:1px;margin-left:5px;color:var(--ink2)}
+.bk-ka{color:var(--kafg);background:var(--kabg);border-color:var(--kaln)} .bk-fd{color:var(--fdfg);background:var(--fdbg);border-color:var(--fdln)} .bk-dk{color:var(--dkfg);background:var(--dkbg);border-color:var(--dkln)} .bk-mg{color:var(--mgfg);background:var(--mgbg);border-color:var(--mgln)} .bk-sc{color:var(--scfg);background:var(--scbg);border-color:var(--scln)} .bk-cz{color:var(--czfg);background:var(--czbg);border-color:var(--czln)} .bk-fa{color:var(--fafg);background:var(--fabg);border-color:var(--faln)}
+.vd{display:inline-block;font:700 11px var(--mono);padding:3px 8px;border-radius:6px;white-space:nowrap} .vd.best{background:var(--good);color:var(--panel)} .vd.value{background:var(--goodbg);color:var(--good)} .vd.np{color:var(--ink3);font-weight:500;box-shadow:inset 0 0 0 1px var(--line)} .vd.trap{background:var(--warnbg);color:var(--warn)} .vd.fade{background:var(--badbg);color:var(--bad);font-weight:500} .vd.fair{background:var(--panel2);color:var(--ink3);font-weight:500}
+.ch{width:6px;height:6px;border-right:1.5px solid var(--ink3);border-bottom:1.5px solid var(--ink3);transform:rotate(45deg);justify-self:end;transition:transform .15s} .tm.open .ch{transform:rotate(-135deg)}
+.det{padding:2px 14px 12px 54px;font-size:12.5px;color:var(--ink2);line-height:1.55} .det b{color:var(--ink)} .det .acts{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.more{padding:9px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.empty{padding:12px 14px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:9px;padding:7px 13px;font-weight:700;font-size:12.5px;cursor:pointer} .btn:disabled{opacity:.5} .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line2);font-weight:600} .btn.sm{padding:5px 10px;font-size:12px} .btn.wide{display:block;width:100%;margin-top:10px}
+.side .bl{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0 12px 12px;margin-top:14px}
+.blh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 0 8px} .blh b{font:700 14px var(--head)} .blh span{font-size:11px;color:var(--ink3)}
+.blmk{border:1px solid var(--line2);border-radius:9px;padding:10px;margin-bottom:8px} .blmk.up{border-color:var(--good)}
+.blbk{display:flex;justify-content:space-between;align-items:baseline;gap:8px} .blbk b{font:700 14px var(--head)} .blbk span{font-size:11px;color:var(--ink3);text-align:right}
+.leg{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);margin-top:6px} .leg b{font:700 12.5px var(--mono);color:var(--ink)}
+.blpay{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2)} .blpay b{font:700 18px var(--head);color:var(--ink);margin-left:3px}
+.hold{font-size:11.5px;color:var(--ink3);margin-top:6px} .hold b{font-weight:600} .hold .w{color:var(--warn)} .hold .r{color:var(--bad)}
+.tot{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);padding:5px 2px} .tot b{font:700 13px var(--mono);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:2px} .chip{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11.5px;color:var(--ink2)}
+.spark{width:100%;height:46px;display:block;margin-top:6px} .spark.big{height:120px;margin:0}
+.note{color:var(--ink3);font-size:12px;line-height:1.5;margin-top:6px} .pad{padding:12px 14px;border-top:1px solid var(--line)}
 .pop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9} .pop.on{display:flex}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:440px;width:100%} .box b.t{font-size:15px;display:block;margin-bottom:6px} .box p{font-size:12.5px;color:var(--ink2);margin:0 0 10px;line-height:1.5}
-.box label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 3px} .box input{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.box .f{display:flex;justify-content:flex-end;gap:8px;margin-top:14px} .box .st{font-size:12px;color:var(--ink2);margin-top:8px;min-height:14px}
-a{color:var(--ink2)} .foot{margin-top:26px;font-size:12px;color:var(--ink3);display:flex;gap:14px;flex-wrap:wrap}
-@media(max-width:860px){
-  .wrap{padding:16px 14px 34px} .two{grid-template-columns:1fr;gap:0} .top .sp{margin-left:0}
-  .hd{display:none} .grid{grid-template-columns:1fr 1fr 1fr;gap:6px 10px} .grid.rw>:first-child{grid-column:1/-1} .grid.rw>*{text-align:left} .grid.rw>.ord{grid-column:1/-1}
-  .lab{display:block} .pgrid{grid-template-columns:1fr 1fr 1fr} .pgrid.rw>:first-child{grid-column:1/-1} .pgrid.rw>*{text-align:left}
-  .li{flex-direction:column;gap:2px} .li>span{text-align:left}
-}
-</style></head><body><div class="wrap">
-<div class="top"><h1>Kalshi desk</h1><span class="sub">Board chances against Kalshi prices · separate from the Champions site</span>
-  <div class="sp"><span class="pill">Prices <b id="pat">—</b></span><span class="pill">Boards <b id="bat">—</b></span><button class="pill" id="bank" onclick="openBank()">Kalshi bankroll <b>—</b></button><button class="btn" id="rf" onclick="refresh()">Refresh prices</button></div></div>
-<div class="msg" id="msg"></div>
-<div class="sum" id="sum"></div>
-
-<h2>Buy on Kalshi <span>the board sees value and Kalshi is the cheapest place to get it</span></h2>
-<div id="buy"></div>
-
-<div class="two"><div>
-  <h2>Cheaper at a sportsbook <span>same pick, better price elsewhere</span></h2><div id="book"></div>
-  <h2>Needs a limit order <span>nobody is trading it at a fair price yet</span></h2><div id="limit"></div>
-  <h2>Held back <span>value on the board, but not a buy for you</span></h2><div id="held"></div>
-</div><div>
-  <h2>My positions</h2><div id="pos"></div>
-  <h2>Not on Kalshi</h2><div class="chips" id="none"></div>
-</div></div>
-<div class="foot"><span>Prices are read from Kalshi's public feed by a background job. This page never places an order.</span><a href="#" onclick="return openTok()">GitHub token</a><a href="../blueprint-dashboard/">Champions site</a></div>
-</div>
-
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:440px;width:100%} .box b.t{font:700 15px var(--head);display:block;margin-bottom:6px} .box p{font-size:12.5px;color:var(--ink2);margin:0 0 10px;line-height:1.5}
+.box label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 3px} .box input{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.box .f{display:flex;justify-content:flex-end;gap:8px;margin-top:14px} .box .st{font-size:12px;color:var(--ink2);margin-top:8px;min-height:14px} .box .st .r{color:var(--bad)}
+.lab{display:none}
+@media(max-width:980px){ header{padding:0 14px} .page{grid-template-columns:minmax(0,1fr);padding:0 14px 50px;gap:0}
+  .cols{display:none} .lab{display:block;font:600 10px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+  .tm,.tm.mk,.tm.ps,.tm.cl{grid-template-columns:1fr 1fr 1fr;gap:6px 10px} .tm>*{text-align:left} .tm>.rk,.tm>.ch{display:none} .tm>.who{grid-column:1/-1} .tm>.vdc{grid-column:1/-1}
+  .det{padding-left:14px} .tier .cnt{display:none} }
+</style></head><body>
+<header><a class="brand" href="./"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#18B894"/><path d="M9.5 7.5v17M9.5 17.5l8-10M12.6 14.2l6.6 10.3" stroke="#06231d" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M24.2 6.2v7.2M20.6 9.8h7.2" stroke="#06231d" stroke-width="2.7" stroke-linecap="round"/></svg>Kalshi desk</a><nav id="tabs"></nav><span class="hsp"></span><button class="ib" id="rf" title="Refresh prices" onclick="refresh()">↻</button><button class="ib" title="Bankroll and GitHub token" onclick="openSet()">⚙</button></header>
+<div class="page"><main id="main"></main><aside class="side" id="side"></aside></div>
 <div class="pop" id="pp"><div class="box"><b class="t" id="ppt"></b><p id="ppp"></p><div id="ppf"></div><div class="st" id="pps"></div><div class="f"><button class="btn ghost" onclick="closePop()">Cancel</button><button class="btn" id="ppok">Save</button></div></div></div>
-
 <script>
+try{ const th=localStorage.getItem("bp_theme"); if(th==="light"||th==="dark") document.documentElement.dataset.theme=th; }catch(e){}
 /* KALSHI DESK (2026-12-28, user: "can we create a separate program just for kalshi" -> "build it"). A page of its own: the Champions
    boards stay Kalshi-free (the user's rule); this page only READS their public data. Prices come from data/kalshi.json, written by
    scripts/fetch_prices.py (Kalshi refuses requests made from a web page). Positions are logged by hand in data/positions.json.
@@ -79,11 +102,11 @@ const dec=a=>a>0?1+a/100:1+100/-a, num=s=>{ if(s==null||s==="") return null; con
 const fmtA=o=>(o>0?"+":"")+o, c1=x=>{ const v=Math.round(x*1000)/10; return (v%1?v.toFixed(1):v)+"¢"; }, usd=x=>"$"+(Math.abs(x)>=1000?Math.round(x).toLocaleString("en-US"):(Math.round(x*100)/100).toFixed(x%1?2:0));
 const tok=()=>{ try{ return localStorage.getItem("gh_token")||""; }catch(e){ return ""; } };
 const cost=a=>a+(K&&K.fee||0.07)*a*(1-a);          // what one share costs with the fee (an estimate)
-const say=(h)=>{ $("msg").innerHTML=h||""; };
+const say=(h)=>{ MSG=h||""; const e=$("msg"); if(e) e.innerHTML=MSG; };
 async function getJ(u){ const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error(u+" "+r.status); return r.json(); }
 
 async function load(){
-  try{ K=await getJ("data/kalshi.json"); }catch(e){ say('<span class="r">Could not read the price file.</span> Press Refresh prices.'); return; }
+  try{ K=await getJ("data/kalshi.json"); }catch(e){ $("main").innerHTML='<div class="msg" style="margin-top:20px"><span class="r">Could not read the price file.</span> Press the refresh button.</div>'; return; }
   let remote=null; try{ remote=await getJ("data/positions.json"); }catch(e){}
   let local=null; try{ local=JSON.parse(localStorage.getItem("kd_pos")||"null"); }catch(e){}
   // right after a save GitHub Pages can serve the old file for a minute -- keep whichever copy is newer
@@ -145,25 +168,82 @@ function build(){ const out={buy:[],book:[],limit:[],held:[]}, bank=POS.bankroll
       out.buy.push(r); } }
   out.buy.sort((a,b)=>b.stake-a.stake); out.book.sort((a,b)=>b.p-a.p); out.held.sort((a,b)=>b.p-a.p); return out; }
 
-function when(iso){ if(!iso) return "—"; const d=new Date(iso), n=new Date(); return d.toLocaleDateString()===n.toLocaleDateString()?d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
-function finalOf(k){ const d=B[k]; return d&&d.final_date?d.final_date:null; }
-function render(){ if(!K) return; const R=ROWS=build(), bank=POS.bankroll;
-  $("pat").textContent=when(K.at); const gen=Object.values(B).map(d=>d&&d.generated).filter(Boolean).sort().pop(); $("bat").textContent=gen?new Date(gen).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"—";
-  $("bank").innerHTML=bank!=null?`Kalshi bankroll <b>${usd(+bank)}</b>`:`Set your Kalshi bankroll <b>(using ${usd(BANK0)})</b>`; $("bank").classList.toggle("set",bank==null);
-  const nNo=(K.none||[]).length+(K.closed||[]).length;
-  $("sum").innerHTML=`<span class="g"><b>${R.buy.length}</b>to buy</span><span><b>${R.book.length}</b>cheaper at a sportsbook</span><span><b>${R.limit.length}</b>need${R.limit.length===1?"s":""} a limit order</span><span><b>${R.held.length}</b>held back</span><span><b>${nNo}</b>boards not on Kalshi</span>`;
-  $("buy").innerHTML=R.buy.length?`<div class="grid hd"><span>Team</span><span>Board chance</span><span>Kalshi price</span><span>With fees</span><span>Best sportsbook</span><span>Value</span><span>Stake</span><span>Shares · pays</span><span>Order</span></div>`
-    +R.buy.map((r,i)=>`<div class="grid rw"><div class="tm"><b>${esc(r.team)}</b><span>${esc(r.lg)}</span></div>
-      <div><span class="lab">Board chance</span><span class="big">${r.show.toFixed(1)}%</span></div><div><span class="lab">Kalshi price</span><span class="big">${c1(r.ask)}</span></div><div><span class="lab">With fees</span>${c1(r.cost)}</div>
-      <div><span class="lab">Best sportsbook</span>${r.bb?`${c1(r.bb.c)}<span class="dim">${esc(r.bb.book)} ${fmtA(r.bb.o)}</span>`:"—"}</div><div><span class="lab">Value</span><span class="g big">+${Math.round(100*r.val)}%</span></div>
-      <div><span class="lab">Stake</span><span class="big">${usd(r.stake)}</span><span class="dim">board alone ${usd(r.stakeB)}</span></div><div><span class="lab">Shares · pays</span>${r.sh.toLocaleString("en-US")} shares<span class="dim">pays ${usd(r.sh)}</span></div>
-      <div class="ord"><span class="go">Buy at ${c1(r.ask)} or less</span>${r.mk.size<r.sh?`<span class="dim w">only ${r.mk.size.toLocaleString("en-US")} for sale</span>`:""}<span class="dim"><a href="#" onclick="return bought(${i})">I bought it — log it</a></span></div></div>`).join("")
-    :`<div class="empty">Nothing to buy at these prices.</div>`;
-  $("book").innerHTML=R.book.map(r=>`<div class="li"><b>${esc(r.team)}<span class="dim">${esc(r.lg)}</span></b><span>Kalshi ${c1(r.cost)} · ${esc(r.bb.book)} ${c1(r.bb.c)} (${fmtA(r.bb.o)})</span></div>`).join("")||`<div class="empty">None right now.</div>`;
-  $("limit").innerHTML=R.limit.map(r=>`<div class="li"><b>${esc(r.team)}<span class="dim">${esc(r.lg)}</span></b><span>buyers ${c1(r.bid)} · sellers ${r.ask>0?c1(r.ask):"none"} · <b class="w">offer ${c1(r.limit)}, ${usd(r.stake)}</b>${r.bb?`<span class="dim">${esc(r.bb.book)} had ${c1(r.bb.c)} (${fmtA(r.bb.o)})</span>`:""}</span></div>`).join("")||`<div class="empty">None right now.</div>`;
-  $("held").innerHTML=R.held.map(r=>`<div class="li"><b>${esc(r.team)}<span class="dim">${esc(r.lg)}</span></b><span>${c1(r.cost)} · ${esc(r.why)}</span></div>`).join("")||`<div class="empty">None right now.</div>`;
-  $("none").innerHTML=(K.none||[]).map(k=>`<span class="chip">${esc(K.names[k]||k)}</span>`).join("")+(K.closed||[]).map(k=>`<span class="chip">${esc(K.names[k]||k)} · closed</span>`).join("");
-  renderPos(); }
+// ---- the page: three views (Picks / Positions / All markets) in the Champions site's layout
+let VIEW="picks", OPENROW=new Set(), TO={buy:true,limit:true,book:true,held:false,pos:true,closed:false,chart:true}, MOREBOOK=false, MOREMK=new Set(), IDX={}, MSG="";
+const BKC={FanDuel:["fd","FD"],DraftKings:["dk","DK"],BetMGM:["mg","MGM"],"theScore Bet":["sc","SCR"],Caesars:["cz","CZR"],Fanatics:["fa","FAN"]};
+const bchip=n=>{ const b=BKC[n]; return `<span class="bkc${b?" bk-"+b[0]:""}">${esc(b?b[1]:String(n).slice(0,3).toUpperCase())}</span>`; }, KAL=`<span class="bkc bk-ka">KAL</span>`;
+const lab=t=>`<span class="lab">${t}</span>`, pc=x=>(Math.round(x*10)/10).toFixed(1)+"%", sgn=x=>(x>=0?"+":"−")+usd(Math.abs(x));
+function when(iso){ if(!iso) return "—"; const d=new Date(iso), n=new Date(), t=d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); return d.toLocaleDateString()===n.toLocaleDateString()?t:d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+t; }
+function setView(v){ VIEW=v; render(); window.scrollTo(0,0); return false; }
+function tog(id){ if(OPENROW.has(id)) OPENROW.delete(id); else OPENROW.add(id); render(); }
+function tier(key,title,n,sub,body){ return `<details class="tierbox" ${TO[key]?"open":""} ontoggle="TO['${key}']=this.open"><summary class="tier">${title} <span class="n">${n}</span><span class="cnt">${sub}</span></summary>${body}</details>`; }
+function totals(){ let worth=0, paid=0, pays=0, ok=true; for(const p of POS.positions){ const x=posInfo(p); paid+=x.paid; pays+=p.shares; if(x.worth==null) ok=false; else worth+=x.worth; } return {worth,paid,pays,ok,n:POS.positions.length}; }
+
+function render(){ if(!K) return; IDX={}; const R=ROWS=build(), T=totals(), bank=POS.bankroll, nOn=Object.values(K.boards).filter(b=>b.teams).length, nAll=nOn+(K.none||[]).length+(K.closed||[]).length;
+  $("tabs").innerHTML=[["picks","Picks"],["positions","Positions"],["markets","All markets"]].map(([v,t])=>`<button class="tab${VIEW===v?" on":""}" onclick="setView('${v}')">${t}</button>`).join("")+`<a class="tab" href="../blueprint-dashboard/">Champions ↗</a>`;
+  const gen=Object.values(B).map(d=>d&&d.generated).filter(Boolean).sort().pop(), top=R.buy[0];
+  const strip=`<div class="strip"><span class="stat"><small>Best buy</small><b>${top?`${esc(top.team)} <span class="g">+${Math.round(100*top.val)}%</span>`:"none"}</b></span><span class="stat"><small>To buy</small><b>${R.buy.length}</b></span>`
+    +`<button class="stat" onclick="setView('positions')"><small>Positions</small><b>${T.n}</b></button><span class="stat"><small>Worth now</small><b>${T.n&&T.ok?usd(T.worth):"—"}</b></span><button class="stat" onclick="openBank()"><small>Bankroll</small><b>${bank!=null?usd(+bank):"not set"}</b></button></div>`
+    +`<div class="meta"><span class="sig">Prices ${when(K.at)}</span><span>boards <b>${gen?new Date(gen).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"—"}</b></span><span><b>${nOn} of ${nAll}</b> boards on Kalshi</span>${bank==null?`<button class="chipb" onclick="openBank()">Stakes sized on ${usd(BANK0)} · set your bankroll</button>`:""}</div><div class="msg" id="msg">${MSG}</div>`;
+  $("main").innerHTML=strip+(VIEW==="positions"?viewPositions(T):VIEW==="markets"?viewMarkets():viewPicks(R));
+  $("side").innerHTML=sidePanel(T); }
+
+function prow(r,kind,i,rank){ const id=kind+"|"+r.k+"|"+r.team; IDX[id]=r; const open=OPENROW.has(id);
+  const kal=kind==="limit"?`<span class="mb">${Math.round(r.bid*100)}–${r.ask>0?c1(r.ask):"?"}</span>${KAL}<span class="dl">buyers – sellers</span>`:`<span class="${kind==="buy"?"mb":"m"}">${c1(r.ask)}</span>${KAL}<span class="dl">${c1(r.cost)} with fees</span>`;
+  const book=r.bb?`<span class="${kind==="book"?"mb":"m"}">${c1(r.bb.c)}</span>${bchip(r.bb.book)}<span class="dl">${fmtA(r.bb.o)}</span>`:`<span class="m">—</span>`;
+  const stake=kind==="buy"||kind==="limit"?`<span class="mb">${usd(r.stake)}</span><span class="dl">${r.sh.toLocaleString("en-US")} shares · pays ${usd(r.sh)}</span>`:`<span class="m">—</span>`;
+  const tag=kind==="held"?(/^already/.test(r.why)?`${Math.round(100*r.share)}% of your stakes`:/NFL/.test(r.why)?"NFL: not a bet":"no value, cautious"):"";
+  const vd=kind==="buy"?`<span class="vd ${i===0?"best":"value"}">${i===0?"★ BUY":"buy"} ≤ ${c1(r.ask)} +${Math.round(100*r.val)}%</span>`:kind==="limit"?`<span class="vd trap">offer ${c1(r.limit)}</span>`:kind==="book"?`<span class="vd np">${esc(r.bb.book)} ${fmtA(r.bb.o)}</span>`:`<span class="vd fade">${esc(tag)}</span>`;
+  let det=""; if(open){ const q=TESTED.has(r.k)?"half":"a quarter";
+    if(kind==="buy") det=`The board gives <b>${esc(r.team)}</b> ${pc(r.show)} and Kalshi sells it at ${c1(r.ask)} a share (${c1(r.cost)} with fees)${r.bb?`, cheaper than ${esc(r.bb.book)} at ${c1(r.bb.c)}`:""}. The stake is ${q} of Kelly on the cautious chance of ${pc(r.p>0?r.u/r.p*r.show:100*r.u)}: <b>${usd(r.stake)}</b>. On the board alone it would be <b>${usd(r.stakeB)}</b>.${r.mk.size<r.sh?` Only ${r.mk.size.toLocaleString("en-US")} shares are for sale at this price.`:""}<div class="acts"><button class="btn sm" onclick="event.stopPropagation();bought('${id.replace(/'/g,"\\'")}')">I bought it — log it</button></div>`;
+    else if(kind==="limit") det=`Buyers offer ${c1(r.bid)} and sellers want ${r.ask>0?c1(r.ask):"nothing yet"}, so buying at the asking price is poor value. Place a limit order at <b>${c1(r.limit)}</b> for <b>${usd(r.stake)}</b> (${r.sh} shares). It may never fill.${r.bb?` ${esc(r.bb.book)}'s last price works out to ${c1(r.bb.c)} a share.`:""}<div class="acts"><button class="btn sm" onclick="event.stopPropagation();bought('${id.replace(/'/g,"\\'")}')">It filled — log it</button></div>`;
+    else if(kind==="book") det=`The same pick costs ${c1(r.bb.c)} a share at <b>${esc(r.bb.book)}</b> (${fmtA(r.bb.o)}), against ${c1(r.cost)} on Kalshi with fees. Bet it there.`;
+    else det=`${esc(r.team)} at ${c1(r.cost)} is value on the board (${pc(r.show)}), but it is held back: ${esc(r.why)}.`; }
+  return `<div class="tm${open?" open":""}" onclick="tog('${id.replace(/'/g,"\\'")}')"><span class="rk l">${rank}</span><span class="who l"><b>${esc(r.team)}</b><span>${esc(r.lg)}</span></span><span>${lab("Board")}<span class="m">${pc(r.show)}</span></span><span>${lab("Kalshi")}${kal}</span><span>${lab("Best sportsbook")}${book}</span><span>${lab("Stake")}${stake}</span><span class="l vdc">${vd}</span><span class="ch"></span></div>${open?`<div class="det">${det}</div>`:""}`; }
+function viewPicks(R){ let n=0; const rows=(L,kind)=>L.map((r,i)=>prow(r,kind,i,++n)).join(""), none=`<div class="empty">None right now.</div>`;
+  const bk=MOREBOOK?R.book:R.book.slice(0,3);
+  return `<div class="cols"><span class="l">#</span><span class="l">Team</span><span>Board</span><span>Kalshi</span><span>Best sportsbook</span><span>Stake</span><span class="l">Verdict</span><span></span></div>`
+    +tier("buy","Buy on Kalshi",R.buy.length,"value on the board, cheapest here",rows(R.buy,"buy")||`<div class="empty">Nothing to buy at these prices.</div>`)
+    +tier("limit","Needs a limit order",R.limit.length,"nobody is trading it at a fair price",rows(R.limit,"limit")||none)
+    +tier("book","Cheaper at a sportsbook",R.book.length,"same pick, better price elsewhere",(rows(bk,"book")||none)+(R.book.length>3?`<button class="more" onclick="MOREBOOK=!MOREBOOK;render()">${MOREBOOK?"show fewer":"+ "+(R.book.length-3)+" more"}</button>`:""))
+    +tier("held","Held back",R.held.length,"value on the board, not a buy for you",rows(R.held,"held")||none); }
+
+function spark(big){ const H=HIST.slice(-400); if(H.length<2) return ""; const v=H.map(h=>h.value), lo=Math.min(...v,...H.map(h=>h.cost)), hi=Math.max(...v,...H.map(h=>h.cost)), W=600, Ht=big?120:46, t0=Date.parse(H[0].at), t1=Date.parse(H[H.length-1].at)||t0+1;
+  const X=h=>((Date.parse(h.at)-t0)/Math.max(1,t1-t0))*W, Y=y=>Ht-4-((y-lo)/Math.max(0.01,hi-lo))*(Ht-8), up=v[v.length-1]>=H[H.length-1].cost;
+  return `<svg class="spark${big?" big":""}" viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none"><polyline fill="none" stroke="var(--ink3)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" points="${H.map(h=>X(h).toFixed(1)+","+Y(h.cost).toFixed(1)).join(" ")}"/><polyline fill="none" stroke="${up?"var(--good)":"var(--ink2)"}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${H.map(h=>X(h).toFixed(1)+","+Y(h.value).toFixed(1)).join(" ")}"/></svg>`; }
+function sidePanel(T){ const P=POS.positions, bank=POS.bankroll;
+  const cards=P.slice(0,4).map(p=>{ const x=posInfo(p), ch=x.worth!=null?x.worth-x.paid:null; return `<div class="blmk${ch!=null&&ch>=0?" up":""}"><div class="blbk"><b>${esc(p.team)}</b><span>${esc((K.names&&K.names[p.k])||p.k)}</span></div>
+    <div class="leg"><span>${p.shares.toLocaleString("en-US")} shares at</span><b>${c1(p.cost)}</b></div><div class="leg"><span>price now</span><b>${x.bid!=null?c1(x.bid):"—"}</b></div>
+    <div class="blpay"><span>Worth<b>${x.worth!=null?usd(x.worth):"—"}</b></span><span>pays<b>${usd(p.shares)}</b></span></div><div class="hold">${ch!=null?`<b class="${ch>=0?"up":"dn"}">${sgn(ch)}</b> · `:""}<span class="${x.cls}">${esc(x.st.toLowerCase().startsWith("hold")?"hold to the end":x.st)}</span></div></div>`; }).join("");
+  const pos=`<div class="bl"><div class="blh"><b>My positions</b><span>prices ${when(K.at)}</span></div>${P.length?cards+(P.length>4?`<div class="note"><a href="#" onclick="return setView('positions')">+ ${P.length-4} more</a></div>`:"")
+      +`<div class="tot"><span>In</span><b>${usd(T.paid)}</b></div><div class="tot"><span>Worth now</span><b>${T.ok?usd(T.worth):"—"}</b></div><div class="tot"><span>Pays if all win</span><b>${usd(T.pays)}</b></div>${spark(false)}`
+      :`<div class="note" style="margin:0 0 4px">No positions logged yet. Buy on Kalshi, then log it here. The plan for every position is to hold to the end.</div>`}
+    ${bank!=null?`<div class="tot"><span>Cash left</span><b>${usd(+bank)}</b></div>`:""}<button class="btn wide" onclick="logAny()">Log a position</button></div>`;
+  const none=`<div class="bl"><div class="blh"><b>Not on Kalshi</b><span>${(K.none||[]).length+(K.closed||[]).length} boards</span></div><div class="chips">${(K.none||[]).map(k=>`<span class="chip">${esc(K.names[k]||k)}</span>`).join("")}${(K.closed||[]).map(k=>`<span class="chip">${esc(K.names[k]||k)} · closed</span>`).join("")}</div><div class="note">Prices are read from Kalshi's public feed by a background job. This page never places an order.</div></div>`;
+  return pos+none; }
+
+function viewPositions(T){ const P=POS.positions, C=POS.closed||[];
+  const rows=P.map((p,i)=>{ const x=posInfo(p), ch=x.worth!=null?x.worth-x.paid:null, id="pos|"+p.id, open=OPENROW.has(id);
+    return `<div class="tm ps${open?" open":""}" onclick="tog('${id}')"><span class="who l"><b>${esc(p.team)}</b><span>${esc((K.names&&K.names[p.k])||p.k)}</span></span><span>${lab("Shares")}<span class="m">${p.shares.toLocaleString("en-US")}</span></span><span>${lab("Paid")}<span class="m">${c1(p.cost)}</span></span><span>${lab("Price now")}<span class="m">${x.bid!=null?c1(x.bid):"—"}</span></span>
+      <span>${lab("Worth now")}<span class="mb">${x.worth!=null?usd(x.worth):"—"}</span></span><span>${lab("Change")}<span class="m ${ch!=null&&ch>=0?"up":"dn"}">${ch!=null?sgn(ch):"—"}</span></span><span>${lab("Pays if it wins")}<span class="mb">${usd(p.shares)}</span></span><span class="ch"></span></div>`
+      +(open?`<div class="det" style="padding-left:14px"><span class="${x.cls}">${esc(x.st)}</span>. Bought ${esc(p.added||"")} for ${usd(x.paid)}. "Worth now" is what selling would pay at the best buyer's price.<div class="acts"><button class="btn sm ghost" onclick="event.stopPropagation();sold(${i})">Sold, settled or remove</button></div></div>`:""); }).join("");
+  const total=P.length?`<div class="tm ps flat"><span class="who l"><b>Total</b><span>${usd(T.paid)} in${POS.bankroll!=null?` · ${usd(+POS.bankroll)} cash left`:""}</span></span><span></span><span></span><span></span><span>${lab("Worth now")}<span class="mb">${T.ok?usd(T.worth):"—"}</span></span><span>${lab("Change")}<span class="m ${T.worth-T.paid>=0?"up":"dn"}">${T.ok?sgn(T.worth-T.paid):"—"}</span></span><span>${lab("Pays if all win")}<span class="mb">${usd(T.pays)}</span></span><span></span></div>`:"";
+  const closed=C.map(c=>{ const res=c.shares*(c.sold-c.cost); return `<div class="tm cl flat"><span class="who l"><b>${esc(c.team)}</b><span>${esc((K.names&&K.names[c.k])||c.k)} · ${esc(c.closed||"")}</span></span><span>${lab("Shares")}<span class="m">${c.shares.toLocaleString("en-US")}</span></span><span>${lab("Paid")}<span class="m">${c1(c.cost)}</span></span><span>${lab("Sold at")}<span class="m">${c1(c.sold)}</span></span><span>${lab("Got back")}<span class="m">${usd(c.shares*c.sold)}</span></span><span>${lab("Result")}<span class="mb ${res>=0?"up":"dn"}">${sgn(res)}</span></span></div>`; }).join("");
+  return `<div class="cols ps"><span class="l">Team</span><span>Shares</span><span>Paid</span><span>Price now</span><span>Worth now</span><span>Change</span><span>Pays if it wins</span><span></span></div>`
+    +tier("pos","Open positions",P.length,"hold to the end",(rows+total)||`<div class="empty">No positions logged yet. Buy on Kalshi, then tap "Log a position".</div>`)
+    +tier("chart","Value over time",HIST.length,"solid = worth now · dashed = what you paid",HIST.length>=2?`<div class="pad">${spark(true)}</div>`:`<div class="empty">The line starts once prices have been refreshed twice with a position logged.</div>`)
+    +tier("closed","Closed",C.length,"sold or settled",closed||`<div class="empty">Nothing closed yet.</div>`)
+    +`<div class="note">On 18 seasons no sell rule beat holding to the end. When a team you hold reaches its final, this page shows what selling would lock in next to what winning pays; that call is yours.</div>`; }
+
+function viewMarkets(){ const keys=Object.keys(K.boards).filter(k=>K.boards[k].teams&&B[k]).sort((a,b)=>(K.boards[b].volume||0)-(K.boards[a].volume||0)); let out="";
+  keys.forEach((k,ix)=>{ const kb=K.boards[k], d=B[k], C=chances(k); if(!C) return; if(TO["mk-"+k]===undefined) TO["mk-"+k]=ix===0;
+    let L=d.teams.filter(t=>kb.teams[t.name]&&(t.fair_pct||0)>0&&t.alive!==false).sort((a,b)=>(b.fair_pct||0)-(a.fair_pct||0)); const all=L.length; if(!MOREMK.has(k)) L=L.slice(0,10);
+    const rows=L.map((t,i)=>{ const mk=kb.teams[t.name], p=C.p[t.name]||0, bb=bestBook(t,d), c=mk.ask>0?cost(mk.ask):null, v=c?p/c-1:null;
+      return `<div class="tm mk flat"><span class="rk l">${i+1}</span><span class="who l"><b>${esc(t.name)}</b></span><span>${lab("Board")}<span class="m">${pc(t.fair_pct)}</span></span><span>${lab("Kalshi")}<span class="mb">${mk.ask>0?c1(mk.ask):"—"}</span>${KAL}<span class="dl">buyers ${c1(mk.bid)}${c?` · ${c1(c)} with fees`:""}</span></span><span>${lab("Best sportsbook")}${bb?`<span class="m">${c1(bb.c)}</span>${bchip(bb.book)}<span class="dl">${fmtA(bb.o)}</span>`:`<span class="m">—</span>`}</span><span class="vdc">${v==null?"":`<span class="vd ${v>=MINVAL?"value":v<=-MINVAL?"fade":"fair"}">${v>=0?"+":"−"}${Math.abs(Math.round(100*v))}% at Kalshi</span>`}</span></div>`; }).join("");
+    if(!all) return;
+    out+=tier("mk-"+k,esc((K.names&&K.names[k])||k),all,`${(kb.volume||0).toLocaleString("en-US")} shares traded${C.closed?" · board closed for the playoffs":""}`,(rows||`<div class="empty">No team matched.</div>`)+(all>10?`<button class="more" onclick="MOREMK.has('${k}')?MOREMK.delete('${k}'):MOREMK.add('${k}');render()">${MOREMK.has(k)?"show fewer":"+ "+(all-10)+" more"}</button>`:"")); });
+  return `<div class="cols mk"><span class="l">#</span><span class="l">Team</span><span>Board</span><span>Kalshi</span><span>Best sportsbook</span><span>Value on the board</span></div>`+out
+    +`<div class="note">Every team with a Kalshi title market, busiest market first. "Value" compares the board's chance with Kalshi's price after fees; it is a reading, not a bet by itself. Picks to act on are on the Picks tab.</div>`; }
 
 function posInfo(p){ const tk=K.tickers&&K.tickers[p.ticker], bid=tk?tk.bid:null, d=B[p.k], t=d&&(d.teams||[]).find(x=>x.name===p.team);
   const champ=d&&(typeof d.champion==="string"&&d.champion?d.champion:null), alive=d?(d.teams||[]).filter(x=>x.alive===true).length:0;
@@ -172,19 +252,6 @@ function posInfo(p){ const tk=K.tickers&&K.tickers[p.ticker], bid=tk?tk.bid:null
   else if(t&&t.alive===false){ st="Out"; cls="r"; }
   else if(d&&alive===2&&t&&t.alive===true){ st=`In the final — your call: selling now pays ${bid!=null?usd(p.shares*bid):"?"}, winning pays ${usd(p.shares)}`; cls="w"; }
   return {bid,worth:bid!=null?p.shares*bid:null,paid:p.shares*p.cost,st,cls}; }
-function renderPos(){ const P=POS.positions; if(!P.length){ $("pos").innerHTML=`<div class="empty">No positions logged yet. Buy on Kalshi, then tap "I bought it" on that row.</div><div class="note">The plan for every position is to hold to the end: on 18 seasons no sell rule beat it.</div>`; return; }
-  let tw=0,tp=0,tpay=0, ok=true; const rows=P.map((p,i)=>{ const x=posInfo(p); tp+=x.paid; tpay+=p.shares; if(x.worth==null) ok=false; else tw+=x.worth; const ch=x.worth!=null?x.worth-x.paid:null;
-    return `<div class="pgrid rw"><div class="tm"><b>${esc(p.team)}</b><span class="${x.cls}">${esc(x.st)}</span><span><a href="#" onclick="return sold(${i})">sold / remove</a></span></div>
-      <div><span class="lab">Shares</span>${p.shares.toLocaleString("en-US")}</div><div><span class="lab">Paid</span>${c1(p.cost)}</div><div><span class="lab">Price now</span>${x.bid!=null?c1(x.bid):"—"}</div>
-      <div><span class="lab">Worth now</span>${x.worth!=null?usd(x.worth):"—"}${ch!=null?`<span class="dim ${ch>=0?"g":"mut"}">${ch>=0?"+":"−"}${usd(Math.abs(ch))}</span>`:""}</div><div><span class="lab">Pays if it wins</span><span class="big">${usd(p.shares)}</span></div></div>`; }).join("");
-  const last=HIST.length?HIST[HIST.length-1]:null, day=HIST.filter(h=>Date.parse(h.at)<=Date.now()-20*36e5).pop(), dch=day&&ok?tw-day.value-(tp-day.cost):null;
-  $("pos").innerHTML=`<div class="pgrid hd"><span>Team</span><span>Shares</span><span>Paid</span><span>Price now</span><span>Worth now</span><span>Pays if it wins</span></div>`+rows
-    +`<div class="pgrid rw"><div class="tm"><b>Total</b><span>${usd(tp)} in${POS.bankroll!=null?` · ${usd(+POS.bankroll)} left`:""}${dch!=null?` · ${dch>=0?"+":"−"}${usd(Math.abs(dch))} since yesterday`:""}</span></div><div></div><div></div><div></div><div>${ok?usd(tw):"—"}<span class="dim ${tw-tp>=0?"g":"mut"}">${tw-tp>=0?"+":"−"}${usd(Math.abs(tw-tp))}</span></div><div><span class="big">${usd(tpay)}</span></div></div>`
-    +spark()+`<div class="note">"Worth now" is what selling would pay at the best buyer's price. Hold to the end: on 18 seasons no sell rule beat it.</div>`; }
-function spark(){ const H=HIST.slice(-400); if(H.length<2) return ""; const v=H.map(h=>h.value), lo=Math.min(...v,...H.map(h=>h.cost)), hi=Math.max(...v,...H.map(h=>h.cost)), W=600, Ht=54, t0=Date.parse(H[0].at), t1=Date.parse(H[H.length-1].at)||t0+1;
-  const X=h=>((Date.parse(h.at)-t0)/Math.max(1,t1-t0))*W, Y=y=>Ht-4-((y-lo)/Math.max(0.01,hi-lo))*(Ht-8);
-  return `<svg class="spark" viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none"><polyline fill="none" stroke="#6f7a89" stroke-width="1" stroke-dasharray="3 3" points="${H.map(h=>X(h).toFixed(1)+","+Y(h.cost).toFixed(1)).join(" ")}"/><polyline fill="none" stroke="${v[v.length-1]>=H[H.length-1].cost?"#3ddc84":"#a7b0bd"}" stroke-width="1.6" points="${H.map(h=>X(h).toFixed(1)+","+Y(h.value).toFixed(1)).join(" ")}"/></svg>`; }
-
 // ---- small dialogs
 let POPOK=null;
 function pop(title,text,fields,ok){ $("ppt").textContent=title; $("ppp").innerHTML=text; $("ppf").innerHTML=fields.map(f=>`<label>${esc(f.label)}</label><input id="f_${f.id}" inputmode="${f.mode||"decimal"}" value="${esc(f.value??"")}" ${f.type?`type="${f.type}"`:""}>`).join(""); $("pps").textContent=""; POPOK=ok; $("pp").classList.add("on"); }
@@ -193,9 +260,16 @@ $("ppok").onclick=async()=>{ if(!POPOK) return; $("ppok").disabled=true; try{ co
 const fv=id=>parseFloat(String($("f_"+id).value).replace(/[^0-9.]/g,""));
 function openTok(){ pop("GitHub token","Saving positions and Refresh prices need a GitHub token that covers <b>popcawn/kalshi-desk</b> (Contents and Actions: read and write). It is kept in this browser only. The Champions site's token works here once that repository is added to it.",[{id:"tok",label:"Token",value:tok(),mode:"text",type:"password"}],()=>{ try{ localStorage.setItem("gh_token",$("f_tok").value.trim()); }catch(e){} }); return false; }
 function openBank(){ pop("Kalshi bankroll","Cash you have set aside for Kalshi, not counting positions you already hold. Stakes on this page are sized from it. Buying takes the cost out; selling puts the proceeds back.",[{id:"bank",label:"Dollars",value:POS.bankroll??""}],async()=>{ const v=fv("bank"); if(!(v>=0)) throw new Error("Enter a dollar amount."); await save(p=>{ p.bankroll=Math.round(v*100)/100; }); }); }
-function bought(i){ const r=ROWS.buy[i]; if(!r) return false; pop(`Log ${r.team}`,"Log it after the order has filled on Kalshi. Use the average price you paid per share, fees included.",[{id:"sh",label:"Shares bought",value:r.sh,mode:"numeric"},{id:"c",label:"Paid per share, in cents",value:(Math.round(r.cost*1000)/10)}],async()=>{ const sh=Math.round(fv("sh")), c=fv("c")/100; if(!(sh>0)||!(c>0&&c<1)) throw new Error("Enter the shares and a price between 0 and 100 cents.");
+function bought(i){ const r=typeof i==="string"?IDX[i]:ROWS.buy[i]; if(!r) return false; pop(`Log ${r.team}`,"Log it after the order has filled on Kalshi. Use the average price you paid per share, fees included.",[{id:"sh",label:"Shares bought",value:r.sh||"",mode:"numeric"},{id:"c",label:"Paid per share, in cents",value:(Math.round((r.limit?cost(r.limit):r.cost)*1000)/10)}],async()=>{ const sh=Math.round(fv("sh")), c=fv("c")/100; if(!(sh>0)||!(c>0&&c<1)) throw new Error("Enter the shares and a price between 0 and 100 cents.");
     await save(p=>{ const old=p.positions.find(x=>x.ticker===r.ticker); if(old){ old.cost=Math.round(1e4*(old.shares*old.cost+sh*c)/(old.shares+sh))/1e4; old.shares+=sh; } else p.positions.push({id:"p"+(1+Math.max(0,...p.positions.concat(p.closed||[]).map(x=>+String(x.id).slice(1)||0))),k:r.k,team:r.team,ticker:r.ticker,shares:sh,cost:Math.round(c*1e4)/1e4,added:new Date().toLocaleDateString("en-CA")});
       if(p.bankroll!=null) p.bankroll=Math.round((p.bankroll-sh*c)*100)/100; }); }); return false; }
+// any team with a Kalshi market (the side panel's "Log a position")
+function logAny(){ const M={}; for(const k of Object.keys(K.boards)){ const kb=K.boards[k]; for(const [n,m] of Object.entries(kb.teams||{})) M[`${n} — ${(K.names&&K.names[k])||k}`]={k,team:n,ticker:m.t,cost:m.ask>0?cost(m.ask):null,sh:""}; }
+  pop("Log a position","Log it after the order has filled on Kalshi. Start typing the team, then pick it from the list.",[{id:"tm",label:"Team",value:"",mode:"text"},{id:"sh",label:"Shares bought",value:"",mode:"numeric"},{id:"c",label:"Paid per share, in cents (fees included)",value:""}],async()=>{ const r=M[$("f_tm").value.trim()]; if(!r) throw new Error("Pick the team from the list."); IDX["any"]=r; const sh=Math.round(fv("sh")), c=fv("c")/100; if(!(sh>0)||!(c>0&&c<1)) throw new Error("Enter the shares and a price between 0 and 100 cents.");
+    await save(p=>{ const old=p.positions.find(x=>x.ticker===r.ticker); if(old){ old.cost=Math.round(1e4*(old.shares*old.cost+sh*c)/(old.shares+sh))/1e4; old.shares+=sh; } else p.positions.push({id:"p"+(1+Math.max(0,...p.positions.concat(p.closed||[]).map(x=>+String(x.id).slice(1)||0))),k:r.k,team:r.team,ticker:r.ticker,shares:sh,cost:Math.round(c*1e4)/1e4,added:new Date().toLocaleDateString("en-CA")});
+      if(p.bankroll!=null) p.bankroll=Math.round((p.bankroll-sh*c)*100)/100; }); });
+  $("f_tm").setAttribute("list","tmlist"); $("ppf").insertAdjacentHTML("beforeend",`<datalist id="tmlist">${Object.keys(M).sort().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`); }
+function openSet(){ pop("Settings","<b>Kalshi bankroll</b> is the cash you have set aside for Kalshi, not counting positions you hold; stakes are sized from it. The <b>GitHub token</b> lets this page save positions and refresh prices on every device; it needs the repository popcawn/kalshi-desk (Contents and Actions: read and write) and stays in this browser.",[{id:"bank",label:"Kalshi bankroll, in dollars",value:POS.bankroll??""},{id:"tok",label:"GitHub token",value:tok(),mode:"text",type:"password"}],async()=>{ try{ localStorage.setItem("gh_token",$("f_tok").value.trim()); }catch(e){} const v=fv("bank"); if($("f_bank").value.trim()!==""){ if(!(v>=0)) throw new Error("Enter a dollar amount."); if(v!==POS.bankroll) await save(p=>{ p.bankroll=Math.round(v*100)/100; }); } }); }
 function sold(i){ const p0=POS.positions[i]; if(!p0) return false; const x=posInfo(p0); pop(`${p0.team}: sold or remove`,"Sold: enter what you got per share after fees. Logged by mistake: enter the price you paid and it comes off with no gain or loss. Settled as a loss: enter 0.",[{id:"sh",label:"Shares",value:p0.shares,mode:"numeric"},{id:"c",label:"Received per share, in cents",value:x.bid!=null?Math.round(x.bid*1000)/10:""}],async()=>{ const sh=Math.round(fv("sh")), c=fv("c")/100; if(!(sh>0&&sh<=p0.shares)||!(c>=0&&c<=1)) throw new Error("Enter shares you hold and a price between 0 and 100 cents.");
     await save(p=>{ const q=p.positions.find(z=>z.id===p0.id); if(!q) return; (p.closed=p.closed||[]).push({...q,shares:sh,sold:Math.round(c*1e4)/1e4,closed:new Date().toLocaleDateString("en-CA")}); q.shares-=sh; if(q.shares<=0) p.positions=p.positions.filter(z=>z.id!==q.id);
       if(p.bankroll!=null) p.bankroll=Math.round((p.bankroll+sh*c)*100)/100; }); }); return false; }
@@ -215,12 +289,12 @@ async function save(change){ const t=tok(), url=`https://api.github.com/repos/${
     if(r.ok){ POS=next; try{ localStorage.setItem("kd_pos",JSON.stringify(POS)); }catch(e){} render(); say('<span class="g">Saved.</span>'); return; }
     if(r.status===409) continue; if(r.status===401||r.status===403||r.status===404){ here(NEED); return; } throw new Error(`GitHub said ${r.status}`); }
   throw new Error("GitHub kept changing under the save. Try again."); }
-async function refresh(){ if(!tok()){ openTok(); return; } const b=$("rf"), was=K&&K.at; b.disabled=true; say("Asking for fresh prices…");
+async function refresh(){ if(!tok()){ openTok(); return; } const b=$("rf"), was=K&&K.at; b.disabled=true; b.classList.add("spin"); const done=()=>{ done(); b.classList.remove("spin"); }; say("Asking for fresh prices…");
   try{ const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/prices.yml/dispatches`,{method:"POST",headers:{Authorization:`Bearer ${tok()}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({ref:"main"})});
-    if(r.status!==204){ say(`<span class="r">${r.status===401||r.status===403||r.status===404?"The token can't start the price job. It needs popcawn/kalshi-desk with Actions: read and write.":"GitHub said "+r.status}</span>`); b.disabled=false; return; }
+    if(r.status!==204){ say(`<span class="r">${r.status===401||r.status===403||r.status===404?"The token can't start the price job. It needs popcawn/kalshi-desk with Actions: read and write.":"GitHub said "+r.status}</span>`); done(); return; }
     say("Fetching prices. This takes about a minute…");
-    for(let i=0;i<30;i++){ await new Promise(z=>setTimeout(z,8000)); try{ const k=await getJ("data/kalshi.json"); if(k.at!==was){ await load(); say('<span class="g">Prices updated.</span>'); b.disabled=false; return; } }catch(e){} }
+    for(let i=0;i<30;i++){ await new Promise(z=>setTimeout(z,8000)); try{ const k=await getJ("data/kalshi.json"); if(k.at!==was){ await load(); say('<span class="g">Prices updated.</span>'); done(); return; } }catch(e){} }
     say("Still waiting on the price job. Reload the page in a minute.");
-  }catch(e){ say('<span class="r">Network error.</span>'); } b.disabled=false; }
+  }catch(e){ say('<span class="r">Network error.</span>'); } done(); }
 load();
 </script></body></html>
