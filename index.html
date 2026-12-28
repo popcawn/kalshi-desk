@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalshi desk</title>
+<style>
+:root{--bg:#0a0d12;--card:#11151c;--line:#232a35;--ink:#e9edf2;--ink2:#a7b0bd;--ink3:#6f7a89;--good:#3ddc84;--warn:#e0a106;--bad:#ff6b6b}
+*{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 26px 40px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.top h1{font-size:19px;margin:0} .top .sub{color:var(--ink3);font-size:12.5px}
+.top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--ink2);background:none;font-family:inherit} .pill b{color:var(--ink)} button.pill{cursor:pointer} .pill.set{border-color:var(--warn);color:var(--warn)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:9px;padding:7px 13px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer} .btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);font-weight:600} .btn.sm{padding:4px 9px;font-size:12px}
+.msg{font-size:12.5px;color:var(--ink2);padding:8px 2px 0;min-height:8px} .msg .r{color:var(--bad)} .msg .g{color:var(--good)}
+.sum{display:flex;gap:26px;flex-wrap:wrap;padding:12px 2px 4px;font-size:13px;color:var(--ink2)} .sum b{font-size:20px;color:var(--ink);margin-right:6px;font-weight:700} .sum .g b{color:var(--good)}
+h2{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:22px 0 4px;font-weight:700}
+h2 span{text-transform:none;letter-spacing:0;font-weight:500;margin-left:8px}
+.grid{display:grid;grid-template-columns:2.3fr .9fr .8fr .75fr 1.25fr .8fr .95fr 1.05fr 1.55fr;gap:0 10px;align-items:center}
+.hd{font-size:11px;color:var(--ink3);font-weight:600;padding:6px 0;border-bottom:1px solid var(--line)} .hd>*{text-align:right} .hd>:first-child{text-align:left}
+.rw{padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums} .rw>*{text-align:right;min-width:0} .rw>:first-child{text-align:left}
+.tm b{font-size:14.5px;display:block} .tm span{display:block;font-size:11.5px;color:var(--ink3)}
+.big{font-size:16px;font-weight:700} .dim{color:var(--ink3);font-size:11.5px;display:block} .lab{display:none;font-size:10.5px;color:var(--ink3)}
+.g{color:var(--good)} .w{color:var(--warn)} .r{color:var(--bad)} .mut{color:var(--ink2)}
+.go{display:inline-block;background:color-mix(in srgb,var(--good) 16%,transparent);border:1px solid color-mix(in srgb,var(--good) 45%,transparent);color:var(--good);border-radius:8px;padding:5px 10px;font-weight:700;font-size:12.5px;white-space:nowrap}
+.two{display:grid;grid-template-columns:1.08fr .92fr;gap:34px}
+.li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px} .li>span{color:var(--ink2);text-align:right} .li b{font-weight:600}
+.pgrid{display:grid;grid-template-columns:1.7fr .7fr .7fr .8fr 1fr 1fr;gap:0 10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink2)}
+.note{color:var(--ink3);font-size:12px;margin-top:8px;line-height:1.5} .empty{color:var(--ink3);font-size:13px;padding:10px 2px}
+.spark{width:100%;height:54px;margin-top:10px;display:block}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9} .pop.on{display:flex}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:440px;width:100%} .box b.t{font-size:15px;display:block;margin-bottom:6px} .box p{font-size:12.5px;color:var(--ink2);margin:0 0 10px;line-height:1.5}
+.box label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 3px} .box input{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.box .f{display:flex;justify-content:flex-end;gap:8px;margin-top:14px} .box .st{font-size:12px;color:var(--ink2);margin-top:8px;min-height:14px}
+a{color:var(--ink2)} .foot{margin-top:26px;font-size:12px;color:var(--ink3);display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:860px){
+  .wrap{padding:16px 14px 34px} .two{grid-template-columns:1fr;gap:0} .top .sp{margin-left:0}
+  .hd{display:none} .grid{grid-template-columns:1fr 1fr 1fr;gap:6px 10px} .grid.rw>:first-child{grid-column:1/-1} .grid.rw>*{text-align:left} .grid.rw>.ord{grid-column:1/-1}
+  .lab{display:block} .pgrid{grid-template-columns:1fr 1fr 1fr} .pgrid.rw>:first-child{grid-column:1/-1} .pgrid.rw>*{text-align:left}
+  .li{flex-direction:column;gap:2px} .li>span{text-align:left}
+}
+</style></head><body><div class="wrap">
+<div class="top"><h1>Kalshi desk</h1><span class="sub">Board chances against Kalshi prices · separate from the Champions site</span>
+  <div class="sp"><span class="pill">Prices <b id="pat">—</b></span><span class="pill">Boards <b id="bat">—</b></span><button class="pill" id="bank" onclick="openBank()">Kalshi bankroll <b>—</b></button><button class="btn" id="rf" onclick="refresh()">Refresh prices</button></div></div>
+<div class="msg" id="msg"></div>
+<div class="sum" id="sum"></div>
+
+<h2>Buy on Kalshi <span>the board sees value and Kalshi is the cheapest place to get it</span></h2>
+<div id="buy"></div>
+
+<div class="two"><div>
+  <h2>Cheaper at a sportsbook <span>same pick, better price elsewhere</span></h2><div id="book"></div>
+  <h2>Needs a limit order <span>nobody is trading it at a fair price yet</span></h2><div id="limit"></div>
+  <h2>Held back <span>value on the board, but not a buy for you</span></h2><div id="held"></div>
+</div><div>
+  <h2>My positions</h2><div id="pos"></div>
+  <h2>Not on Kalshi</h2><div class="chips" id="none"></div>
+</div></div>
+<div class="foot"><span>Prices are read from Kalshi's public feed by a background job. This page never places an order.</span><a href="#" onclick="return openTok()">GitHub token</a><a href="../blueprint-dashboard/">Champions site</a></div>
+</div>
+
+<div class="pop" id="pp"><div class="box"><b class="t" id="ppt"></b><p id="ppp"></p><div id="ppf"></div><div class="st" id="pps"></div><div class="f"><button class="btn ghost" onclick="closePop()">Cancel</button><button class="btn" id="ppok">Save</button></div></div></div>
+
+<script>
+/* KALSHI DESK (2026-12-28, user: "can we create a separate program just for kalshi" -> "build it"). A page of its own: the Champions
+   boards stay Kalshi-free (the user's rule); this page only READS their public data. Prices come from data/kalshi.json, written by
+   scripts/fetch_prices.py (Kalshi refuses requests made from a web page). Positions are logged by hand in data/positions.json.
+   SIZING mirrors blueprint-dashboard/tools/stake.py: chance used = board % x books' no-vig %, never above the more confident of the two
+   (NFL: the books' % only); Kelly on this one position against the KALSHI bankroll; half of it on boards tested against real prices
+   (nba, nhl, mlb, cbb), a quarter elsewhere. The board-only stake is shown next to it (the user trusts the boards fully).
+   SELL RULE: hold to the end. Eight buy/sell rules on 18 seasons (baseball-blueprint/study/buy-sell-test2.py): none beat holding. */
+const REPO="popcawn/kalshi-desk", SITE="https://popcawn.github.io/blueprint-dashboard/data/";
+const TESTED=new Set(["nba","nhl","mlb","cbb"]), BOOKS_ONLY=new Set(["nfl"]), POST=["playoffs","done","finals","post-season","knockouts"];
+const MINVAL=0.10, MAXSHARE=0.20, BANK0=100;
+let K=null, POS={updated:null,bankroll:null,positions:[],closed:[]}, HIST=[], B={}, SLIPS=null, ROWS=null;
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dec=a=>a>0?1+a/100:1+100/-a, num=s=>{ if(s==null||s==="") return null; const v=parseInt(String(s).replace("+","").replace("−","-"),10); return isNaN(v)?null:v; };
+const fmtA=o=>(o>0?"+":"")+o, c1=x=>{ const v=Math.round(x*1000)/10; return (v%1?v.toFixed(1):v)+"¢"; }, usd=x=>"$"+(Math.abs(x)>=1000?Math.round(x).toLocaleString("en-US"):(Math.round(x*100)/100).toFixed(x%1?2:0));
+const tok=()=>{ try{ return localStorage.getItem("gh_token")||""; }catch(e){ return ""; } };
+const cost=a=>a+(K&&K.fee||0.07)*a*(1-a);          // what one share costs with the fee (an estimate)
+const say=(h)=>{ $("msg").innerHTML=h||""; };
+async function getJ(u){ const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error(u+" "+r.status); return r.json(); }
+
+async function load(){
+  try{ K=await getJ("data/kalshi.json"); }catch(e){ say('<span class="r">Could not read the price file.</span> Press Refresh prices.'); return; }
+  let remote=null; try{ remote=await getJ("data/positions.json"); }catch(e){}
+  let local=null; try{ local=JSON.parse(localStorage.getItem("kd_pos")||"null"); }catch(e){}
+  // right after a save GitHub Pages can serve the old file for a minute -- keep whichever copy is newer
+  POS=local&&local.updated&&(!remote||!remote.updated||Date.parse(local.updated)>Date.parse(remote.updated))?local:(remote||POS); POS.positions=POS.positions||[]; POS.closed=POS.closed||[];
+  try{ HIST=await getJ("data/history.json"); }catch(e){ HIST=[]; }
+  try{ SLIPS=await getJ(SITE+"slips.json"); }catch(e){ SLIPS=null; }
+  const keys=new Set(Object.keys(K.boards).filter(k=>K.boards[k].teams)); POS.positions.forEach(p=>keys.add(p.k));
+  if(SLIPS) for(const s of SLIPS.slips||[]) for(const L of s.legs) keys.add(L.lg);
+  await Promise.all([...keys].map(async k=>{ try{ B[k]=await getJ(SITE+k+".json"); }catch(e){} }));
+  render(); }
+
+// ---- the board's chances, the books' chances and the cautious mix (blueprint-dashboard/tools/stake.py board())
+function chances(k){ const d=B[k]; if(!d||!d.teams) return null; const T=d.teams, closed=!!d.window_closed||POST.includes(d.stage);
+  const p={}; let z=0; for(const t of T){ p[t.name]=t.alive===false?0:(t.fair_pct||0)/100; z+=p[t.name]; } z=z||1; for(const n in p) p[n]/=z;
+  const pr={}; for(const t of T){ const o=num(t.market); if(o!=null&&p[t.name]>0) pr[t.name]=o; }
+  const m={}, used={...p}, names=Object.keys(pr);
+  if(!closed&&names.length>=3){ let zz=0; for(const n of names) zz+=1/dec(pr[n]); for(const n of names) m[n]=1/dec(pr[n])/zz;
+    const w={}; let mass=0, zw=0; for(const n of names){ w[n]=BOOKS_ONLY.has(k)?m[n]:p[n]*m[n]; mass+=p[n]; zw+=w[n]; } zw=zw||1;
+    for(const n of names) used[n]=Math.min(mass*w[n]/zw,Math.max(p[n],m[n])); }
+  return {p,m,used,closed}; }
+function bestBook(t,d){ const bk=t.books&&Object.keys(t.books).length?t.books:(t.market?{[(d.market_name&&!d.market_name.includes("/"))?d.market_name:"Sportsbook"]:num(t.market)}:{});
+  let b=null; for(const [n,o0] of Object.entries(bk)){ const o=num(o0); if(o==null) continue; if(!b||dec(o)>dec(b.o)) b={book:n,o}; } if(b) b.c=1/dec(b.o); return b; }
+// ---- the Champions slips: which legs are still open, and how much of the open money rides on each team (index.html legState)
+function legState(L,added){ if(L.res) return L.res; const d=B[L.lg]; if(!d) return "open"; const ts=d.teams||[], t=ts.find(x=>x.name===L.team);
+  if(added&&d.first_playoff&&d.stage==="done"&&String(added).slice(0,10)>String(d.first_playoff).slice(0,10)) return "open";
+  const al=d.stage==="done"?ts.filter(x=>x.alive===true):[];
+  const champ=typeof d.champion==="string"&&d.champion?d.champion:((ts.find(x=>x.champion===true||x.premier===true)||(al.length===1?al[0]:{})).name||null);
+  if(champ) return champ===L.team?"won":"lost"; if(!t) return "open"; return t.alive===false?"lost":"open"; }
+function shares(){ const by={}; let tot=0;
+  for(const s of (SLIPS&&SLIPS.slips)||[]){ const st=s.legs.map(L=>legState(L,s.added)); if(st.includes("lost")||st.every(x=>x==="won")) continue; tot+=+s.stake||0;
+    s.legs.forEach((L,i)=>{ if(st[i]==="open"){ const k=L.lg+"|"+L.team; by[k]=(by[k]||0)+(+s.stake||0); } }); }
+  for(const p of POS.positions){ const c=p.shares*p.cost; tot+=c; const k=p.k+"|"+p.team; by[k]=(by[k]||0)+c; }
+  return {by,tot}; }
+
+function build(){ const out={buy:[],book:[],limit:[],held:[]}, bank=POS.bankroll!=null?+POS.bankroll:BANK0, SH=shares();
+  for(const k of Object.keys(K.boards)){ const kb=K.boards[k], d=B[k]; if(!kb.teams||!d) continue; const C=chances(k); if(!C||C.closed) continue;
+    const vp=new Set((d.value_plays||[]).map(x=>x.name)), q=TESTED.has(k)?0.5:0.25;
+    for(const t of d.teams){ const kind=t.verdict&&t.verdict.kind; if(!(kind==="best"||kind==="value"||vp.has(t.name))) continue;
+      const mk=kb.teams[t.name]; if(!mk) continue; const p=C.p[t.name]||0, u=C.used[t.name]||0, bb=bestBook(t,d);
+      const size=(u,c)=>{ const dd=1/c, f=(u*dd-1)/(dd-1); return f>0?Math.floor(q*f*bank*4)/4:0; };
+      const r={k,team:t.name,show:t.fair_pct!=null?+t.fair_pct:100*p,lg:(K.names&&K.names[k])||d.sport||k,p,u,mk,bb,ask:mk.ask,bid:mk.bid,ticker:mk.t,share:SH.tot?(SH.by[k+"|"+t.name]||0)/SH.tot:0};
+      const wide=!(mk.ask>0)||(mk.ask-mk.bid>=0.05&&(mk.ask-mk.bid)/mk.ask>=0.25);
+      if(wide){ // an offer between the buyers and the sellers: still +10% on the cautious chance, and never more than the sportsbook's price
+        let L=null; for(let c=Math.floor((mk.bid+(mk.ask||mk.bid+0.2))/2*100);c>Math.round(mk.bid*100);c--){ if(u/cost(c/100)-1>=MINVAL&&(!bb||cost(c/100)<=bb.c)){ L=c/100; break; } }
+        r.cost=cost(mk.ask>0?mk.ask:mk.bid+0.2); r.val=p/r.cost-1;
+        if(L==null){ if(bb&&p/bb.c-1>=MINVAL) out.book.push(r); continue; }
+        r.limit=L; r.stake=size(u,cost(L)); r.sh=Math.floor(r.stake/cost(L)); if(r.stake<1) continue;
+        if(BOOKS_ONLY.has(k)){ r.why="NFL board hasn't beaten real prices"; out.held.push(r); }
+        else if(r.share>=MAXSHARE){ r.why=`already ${Math.round(100*r.share)}% of your open stakes`; out.held.push(r); }
+        else out.limit.push(r);
+        continue; }
+      r.cost=cost(mk.ask); r.val=p/r.cost-1; if(r.val<MINVAL&&!(bb&&p/bb.c-1>=MINVAL)) continue;
+      r.stake=size(u,r.cost); r.stakeB=Math.max(0,Math.floor(q*((p/r.cost-1)/(1/r.cost-1))*bank*4)/4); r.sh=Math.floor(r.stake/r.cost);
+      if(BOOKS_ONLY.has(k)){ if(r.val>=MINVAL){ r.why="NFL board hasn't beaten real prices"; out.held.push(r); } continue; }
+      if(bb&&bb.c<r.cost-0.0005){ out.book.push(r); continue; }
+      if(r.val<MINVAL) continue;
+      if(r.share>=MAXSHARE){ r.why=`already ${Math.round(100*r.share)}% of your open stakes`; out.held.push(r); continue; }
+      if(r.stake<1||r.sh<1){ r.why="no value once the books' odds are mixed in"; out.held.push(r); continue; }
+      out.buy.push(r); } }
+  out.buy.sort((a,b)=>b.stake-a.stake); out.book.sort((a,b)=>b.p-a.p); out.held.sort((a,b)=>b.p-a.p); return out; }
+
+function when(iso){ if(!iso) return "—"; const d=new Date(iso), n=new Date(); return d.toLocaleDateString()===n.toLocaleDateString()?d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
+function finalOf(k){ const d=B[k]; return d&&d.final_date?d.final_date:null; }
+function render(){ if(!K) return; const R=ROWS=build(), bank=POS.bankroll;
+  $("pat").textContent=when(K.at); const gen=Object.values(B).map(d=>d&&d.generated).filter(Boolean).sort().pop(); $("bat").textContent=gen?new Date(gen).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"—";
+  $("bank").innerHTML=bank!=null?`Kalshi bankroll <b>${usd(+bank)}</b>`:`Set your Kalshi bankroll <b>(using ${usd(BANK0)})</b>`; $("bank").classList.toggle("set",bank==null);
+  const nNo=(K.none||[]).length+(K.closed||[]).length;
+  $("sum").innerHTML=`<span class="g"><b>${R.buy.length}</b>to buy</span><span><b>${R.book.length}</b>cheaper at a sportsbook</span><span><b>${R.limit.length}</b>need${R.limit.length===1?"s":""} a limit order</span><span><b>${R.held.length}</b>held back</span><span><b>${nNo}</b>boards not on Kalshi</span>`;
+  $("buy").innerHTML=R.buy.length?`<div class="grid hd"><span>Team</span><span>Board chance</span><span>Kalshi price</span><span>With fees</span><span>Best sportsbook</span><span>Value</span><span>Stake</span><span>Shares · pays</span><span>Order</span></div>`
+    +R.buy.map((r,i)=>`<div class="grid rw"><div class="tm"><b>${esc(r.team)}</b><span>${esc(r.lg)}</span></div>
+      <div><span class="lab">Board chance</span><span class="big">${r.show.toFixed(1)}%</span></div><div><span class="lab">Kalshi price</span><span class="big">${c1(r.ask)}</span></div><div><span class="lab">With fees</span>${c1(r.cost)}</div>
+      <div><span class="lab">Best sportsbook</span>${r.bb?`${c1(r.bb.c)}<span class="dim">${esc(r.bb.book)} ${fmtA(r.bb.o)}</span>`:"—"}</div><div><span class="lab">Value</span><span class="g big">+${Math.round(100*r.val)}%</span></div>
+      <div><span class="lab">Stake</span><span class="big">${usd(r.stake)}</span><span class="dim">board alone ${usd(r.stakeB)}</span></div><div><span class="lab">Shares · pays</span>${r.sh.toLocaleString("en-US")} shares<span class="dim">pays ${usd(r.sh)}</span></div>
+      <div class="ord"><span class="go">Buy at ${c1(r.ask)} or less</span>${r.mk.size<r.sh?`<span class="dim w">only ${r.mk.size.toLocaleString("en-US")} for sale</span>`:""}<span class="dim"><a href="#" onclick="return bought(${i})">I bought it — log it</a></span></div></div>`).join("")
+    :`<div class="empty">Nothing to buy at these prices.</div>`;
+  $("book").innerHTML=R.book.map(r=>`<div class="li"><b>${esc(r.team)}<span class="dim">${esc(r.lg)}</span></b><span>Kalshi ${c1(r.cost)} · ${esc(r.bb.book)} ${c1(r.bb.c)} (${fmtA(r.bb.o)})</span></div>`).join("")||`<div class="empty">None right now.</div>`;
+  $("limit").innerHTML=R.limit.map(r=>`<div class="li"><b>${esc(r.team)}<span class="dim">${esc(r.lg)}</span></b><span>buyers ${c1(r.bid)} · sellers ${r.ask>0?c1(r.ask):"none"} · <b class="w">offer ${c1(r.limit)}, ${usd(r.stake)}</b>${r.bb?`<span class="dim">${esc(r.bb.book)} had ${c1(r.bb.c)} (${fmtA(r.bb.o)})</span>`:""}</span></div>`).join("")||`<div class="empty">None right now.</div>`;
+  $("held").innerHTML=R.held.map(r=>`<div class="li"><b>${esc(r.team)}<span class="dim">${esc(r.lg)}</span></b><span>${c1(r.cost)} · ${esc(r.why)}</span></div>`).join("")||`<div class="empty">None right now.</div>`;
+  $("none").innerHTML=(K.none||[]).map(k=>`<span class="chip">${esc(K.names[k]||k)}</span>`).join("")+(K.closed||[]).map(k=>`<span class="chip">${esc(K.names[k]||k)} · closed</span>`).join("");
+  renderPos(); }
+
+function posInfo(p){ const tk=K.tickers&&K.tickers[p.ticker], bid=tk?tk.bid:null, d=B[p.k], t=d&&(d.teams||[]).find(x=>x.name===p.team);
+  const champ=d&&(typeof d.champion==="string"&&d.champion?d.champion:null), alive=d?(d.teams||[]).filter(x=>x.alive===true).length:0;
+  let st="Hold to the end", cls="";
+  if(champ) { st=champ===p.team?`Won — pays ${usd(p.shares)}`:"Lost"; cls=champ===p.team?"g":"r"; }
+  else if(t&&t.alive===false){ st="Out"; cls="r"; }
+  else if(d&&alive===2&&t&&t.alive===true){ st=`In the final — your call: selling now pays ${bid!=null?usd(p.shares*bid):"?"}, winning pays ${usd(p.shares)}`; cls="w"; }
+  return {bid,worth:bid!=null?p.shares*bid:null,paid:p.shares*p.cost,st,cls}; }
+function renderPos(){ const P=POS.positions; if(!P.length){ $("pos").innerHTML=`<div class="empty">No positions logged yet. Buy on Kalshi, then tap "I bought it" on that row.</div><div class="note">The plan for every position is to hold to the end: on 18 seasons no sell rule beat it.</div>`; return; }
+  let tw=0,tp=0,tpay=0, ok=true; const rows=P.map((p,i)=>{ const x=posInfo(p); tp+=x.paid; tpay+=p.shares; if(x.worth==null) ok=false; else tw+=x.worth; const ch=x.worth!=null?x.worth-x.paid:null;
+    return `<div class="pgrid rw"><div class="tm"><b>${esc(p.team)}</b><span class="${x.cls}">${esc(x.st)}</span><span><a href="#" onclick="return sold(${i})">sold / remove</a></span></div>
+      <div><span class="lab">Shares</span>${p.shares.toLocaleString("en-US")}</div><div><span class="lab">Paid</span>${c1(p.cost)}</div><div><span class="lab">Price now</span>${x.bid!=null?c1(x.bid):"—"}</div>
+      <div><span class="lab">Worth now</span>${x.worth!=null?usd(x.worth):"—"}${ch!=null?`<span class="dim ${ch>=0?"g":"mut"}">${ch>=0?"+":"−"}${usd(Math.abs(ch))}</span>`:""}</div><div><span class="lab">Pays if it wins</span><span class="big">${usd(p.shares)}</span></div></div>`; }).join("");
+  const last=HIST.length?HIST[HIST.length-1]:null, day=HIST.filter(h=>Date.parse(h.at)<=Date.now()-20*36e5).pop(), dch=day&&ok?tw-day.value-(tp-day.cost):null;
+  $("pos").innerHTML=`<div class="pgrid hd"><span>Team</span><span>Shares</span><span>Paid</span><span>Price now</span><span>Worth now</span><span>Pays if it wins</span></div>`+rows
+    +`<div class="pgrid rw"><div class="tm"><b>Total</b><span>${usd(tp)} in${POS.bankroll!=null?` · ${usd(+POS.bankroll)} left`:""}${dch!=null?` · ${dch>=0?"+":"−"}${usd(Math.abs(dch))} since yesterday`:""}</span></div><div></div><div></div><div></div><div>${ok?usd(tw):"—"}<span class="dim ${tw-tp>=0?"g":"mut"}">${tw-tp>=0?"+":"−"}${usd(Math.abs(tw-tp))}</span></div><div><span class="big">${usd(tpay)}</span></div></div>`
+    +spark()+`<div class="note">"Worth now" is what selling would pay at the best buyer's price. Hold to the end: on 18 seasons no sell rule beat it.</div>`; }
+function spark(){ const H=HIST.slice(-400); if(H.length<2) return ""; const v=H.map(h=>h.value), lo=Math.min(...v,...H.map(h=>h.cost)), hi=Math.max(...v,...H.map(h=>h.cost)), W=600, Ht=54, t0=Date.parse(H[0].at), t1=Date.parse(H[H.length-1].at)||t0+1;
+  const X=h=>((Date.parse(h.at)-t0)/Math.max(1,t1-t0))*W, Y=y=>Ht-4-((y-lo)/Math.max(0.01,hi-lo))*(Ht-8);
+  return `<svg class="spark" viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none"><polyline fill="none" stroke="#6f7a89" stroke-width="1" stroke-dasharray="3 3" points="${H.map(h=>X(h).toFixed(1)+","+Y(h.cost).toFixed(1)).join(" ")}"/><polyline fill="none" stroke="${v[v.length-1]>=H[H.length-1].cost?"#3ddc84":"#a7b0bd"}" stroke-width="1.6" points="${H.map(h=>X(h).toFixed(1)+","+Y(h.value).toFixed(1)).join(" ")}"/></svg>`; }
+
+// ---- small dialogs
+let POPOK=null;
+function pop(title,text,fields,ok){ $("ppt").textContent=title; $("ppp").innerHTML=text; $("ppf").innerHTML=fields.map(f=>`<label>${esc(f.label)}</label><input id="f_${f.id}" inputmode="${f.mode||"decimal"}" value="${esc(f.value??"")}" ${f.type?`type="${f.type}"`:""}>`).join(""); $("pps").textContent=""; POPOK=ok; $("pp").classList.add("on"); }
+function closePop(){ $("pp").classList.remove("on"); POPOK=null; }
+$("ppok").onclick=async()=>{ if(!POPOK) return; $("ppok").disabled=true; try{ const r=await POPOK(); if(r!==false) closePop(); }catch(e){ $("pps").innerHTML=`<span class="r">${esc(e.message||e)}</span>`; } $("ppok").disabled=false; };
+const fv=id=>parseFloat(String($("f_"+id).value).replace(/[^0-9.]/g,""));
+function openTok(){ pop("GitHub token","Saving positions and Refresh prices need a GitHub token that covers <b>popcawn/kalshi-desk</b> (Contents and Actions: read and write). It is kept in this browser only. The Champions site's token works here once that repository is added to it.",[{id:"tok",label:"Token",value:tok(),mode:"text",type:"password"}],()=>{ try{ localStorage.setItem("gh_token",$("f_tok").value.trim()); }catch(e){} }); return false; }
+function openBank(){ pop("Kalshi bankroll","Cash you have set aside for Kalshi, not counting positions you already hold. Stakes on this page are sized from it. Buying takes the cost out; selling puts the proceeds back.",[{id:"bank",label:"Dollars",value:POS.bankroll??""}],async()=>{ const v=fv("bank"); if(!(v>=0)) throw new Error("Enter a dollar amount."); await save(p=>{ p.bankroll=Math.round(v*100)/100; }); }); }
+function bought(i){ const r=ROWS.buy[i]; if(!r) return false; pop(`Log ${r.team}`,"Log it after the order has filled on Kalshi. Use the average price you paid per share, fees included.",[{id:"sh",label:"Shares bought",value:r.sh,mode:"numeric"},{id:"c",label:"Paid per share, in cents",value:(Math.round(r.cost*1000)/10)}],async()=>{ const sh=Math.round(fv("sh")), c=fv("c")/100; if(!(sh>0)||!(c>0&&c<1)) throw new Error("Enter the shares and a price between 0 and 100 cents.");
+    await save(p=>{ const old=p.positions.find(x=>x.ticker===r.ticker); if(old){ old.cost=Math.round(1e4*(old.shares*old.cost+sh*c)/(old.shares+sh))/1e4; old.shares+=sh; } else p.positions.push({id:"p"+(1+Math.max(0,...p.positions.concat(p.closed||[]).map(x=>+String(x.id).slice(1)||0))),k:r.k,team:r.team,ticker:r.ticker,shares:sh,cost:Math.round(c*1e4)/1e4,added:new Date().toLocaleDateString("en-CA")});
+      if(p.bankroll!=null) p.bankroll=Math.round((p.bankroll-sh*c)*100)/100; }); }); return false; }
+function sold(i){ const p0=POS.positions[i]; if(!p0) return false; const x=posInfo(p0); pop(`${p0.team}: sold or remove`,"Sold: enter what you got per share after fees. Logged by mistake: enter the price you paid and it comes off with no gain or loss. Settled as a loss: enter 0.",[{id:"sh",label:"Shares",value:p0.shares,mode:"numeric"},{id:"c",label:"Received per share, in cents",value:x.bid!=null?Math.round(x.bid*1000)/10:""}],async()=>{ const sh=Math.round(fv("sh")), c=fv("c")/100; if(!(sh>0&&sh<=p0.shares)||!(c>=0&&c<=1)) throw new Error("Enter shares you hold and a price between 0 and 100 cents.");
+    await save(p=>{ const q=p.positions.find(z=>z.id===p0.id); if(!q) return; (p.closed=p.closed||[]).push({...q,shares:sh,sold:Math.round(c*1e4)/1e4,closed:new Date().toLocaleDateString("en-CA")}); q.shares-=sh; if(q.shares<=0) p.positions=p.positions.filter(z=>z.id!==q.id);
+      if(p.bankroll!=null) p.bankroll=Math.round((p.bankroll+sh*c)*100)/100; }); }); return false; }
+// one positions file: read the newest copy, change it, write it back (this browser first, then GitHub when a token is set)
+async function save(change){ const t=tok(), url=`https://api.github.com/repos/${REPO}/contents/data/positions.json`, H={Authorization:`Bearer ${t}`,Accept:"application/vnd.github+json"};
+  const apply=base=>{ const p=JSON.parse(JSON.stringify(base)); p.positions=p.positions||[]; p.closed=p.closed||[]; change(p); p.updated=new Date().toISOString(); return p; };
+  if(!t){ POS=apply(POS); try{ localStorage.setItem("kd_pos",JSON.stringify(POS)); }catch(e){} render(); say('Saved in this browser only. Add a <a href="#" onclick="return openTok()">GitHub token</a> to keep it on every device.'); return; }
+  for(let a=0;a<3;a++){ let sha, base=POS; const g=await fetch(url+"?ref=main&t="+Date.now(),{headers:H});
+    if(g.ok){ const j=await g.json(); sha=j.sha; try{ const r=JSON.parse(decodeURIComponent(escape(atob(String(j.content||"").replace(/\s/g,""))))); if(!POS.updated||(r.updated&&Date.parse(r.updated)>=Date.parse(POS.updated))) base=r; }catch(e){} }
+    else if(g.status!==404) throw new Error(g.status===401||g.status===403?"Your GitHub token can't read popcawn/kalshi-desk. Add that repository to the token (Contents: read and write).":`GitHub said ${g.status}`);
+    const next=apply(base), r=await fetch(url,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:`positions: saved from the site ${next.updated.slice(0,10)}`,content:btoa(unescape(encodeURIComponent(JSON.stringify(next,null,1)+"\n"))),sha,branch:"main"})});
+    if(r.ok){ POS=next; try{ localStorage.setItem("kd_pos",JSON.stringify(POS)); }catch(e){} render(); say('<span class="g">Saved.</span>'); return; }
+    if(r.status===409) continue; throw new Error(r.status===401||r.status===403||r.status===404?"GitHub refused the save. The token needs popcawn/kalshi-desk with Contents: read and write.":`GitHub said ${r.status}`); }
+  throw new Error("GitHub kept changing under the save. Try again."); }
+async function refresh(){ if(!tok()){ openTok(); return; } const b=$("rf"), was=K&&K.at; b.disabled=true; say("Asking for fresh prices…");
+  try{ const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/prices.yml/dispatches`,{method:"POST",headers:{Authorization:`Bearer ${tok()}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({ref:"main"})});
+    if(r.status!==204){ say(`<span class="r">${r.status===401||r.status===403||r.status===404?"The token can't start the price job. It needs popcawn/kalshi-desk with Actions: read and write.":"GitHub said "+r.status}</span>`); b.disabled=false; return; }
+    say("Fetching prices. This takes about a minute…");
+    for(let i=0;i<30;i++){ await new Promise(z=>setTimeout(z,8000)); try{ const k=await getJ("data/kalshi.json"); if(k.at!==was){ await load(); say('<span class="g">Prices updated.</span>'); b.disabled=false; return; } }catch(e){} }
+    say("Still waiting on the price job. Reload the page in a minute.");
+  }catch(e){ say('<span class="r">Network error.</span>'); } b.disabled=false; }
+load();
+</script></body></html>
