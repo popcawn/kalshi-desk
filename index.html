@@ -40,7 +40,8 @@ nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none} nav::-webkit-scro
 .sig{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);white-space:nowrap} .sig::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good)}
 .chipb{border:1px solid color-mix(in srgb,var(--warn) 55%,transparent);color:var(--warn);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;background:none;cursor:pointer}
 .msg{font-size:12.5px;color:var(--ink2);margin:0 0 8px;min-height:2px} .msg .r{color:var(--bad)} .msg .g{color:var(--good)}
-.cols,.tm{display:grid;grid-template-columns:30px minmax(0,2.5fr) .7fr 1.1fr 1.15fr 1.45fr 1.45fr 16px;gap:0 10px;align-items:center}
+.r2{color:var(--bad)}
+.cols,.tm{display:grid;grid-template-columns:28px minmax(0,2.3fr) .75fr 1.05fr 1.1fr .8fr 1.35fr 1.15fr 14px;gap:0 10px;align-items:center}
 .cols.mk,.tm.mk{grid-template-columns:30px minmax(0,2.4fr) .8fr 1.3fr 1.3fr 1.3fr}
 .cols.ps,.tm.ps{grid-template-columns:minmax(0,2.2fr) .7fr .7fr .8fr .9fr .9fr 1fr 16px}
 .cols.cl,.tm.cl{grid-template-columns:minmax(0,2.2fr) .7fr .7fr .8fr .9fr 1fr}
@@ -141,39 +142,45 @@ function shares(){ const by={}; let tot=0;
   for(const p of POS.positions){ const c=p.shares*p.cost; tot+=c; const k=p.k+"|"+p.team; by[k]=(by[k]||0)+c; }
   return {by,tot}; }
 
-function build(){ const out={buy:[],book:[],limit:[],held:[]}, bank=POS.bankroll!=null?+POS.bankroll:BANK0, SH=shares();
+// THE RULE (2026-12-28, user: "i dont want to line shop i want to bet best value that eventually catches up to the board ... apply this to
+// the kalshi board"): the only buys are a board's BEST VALUE team while that board is still FIRMING UP, the gap between the board's chance and
+// Kalshi's price being what is left to catch up. Once the board is a trust board the pick moves to "Already moved" (hold it, don't start).
+// Everything else the boards tag as value is "Weaker" and carries no stake. Evidence: baseball-blueprint/study/results/early-shares-test and
+// kalshi-trade-test (18 seasons of book prices; 15 title races of real Kalshi prices): early best value held to the end was the best rule,
+// and every buy-and-flip rule lost after costs. This season: 27 such picks, 12 up / 7 down / 8 flat, +22% on average.
+const SHORT={cbb:"Men's CBB",wcbb:"Women's CBB",cfb:"CFB"};
+const wideMk=(b,a)=>!(a>0)||(a-b>=0.05&&(a-b)/a>=0.25), boardStage=d=>(d.signal&&d.signal.status)||"";
+function moveOf(r){ const f=r.first; if(!f) return null; // since the day it was picked: Kalshi's own price when both days had a real market, else the best sportsbook price
+  if(f.kal&&!wideMk(f.kal[0],f.kal[1])&&!wideMk(r.bid,r.ask)) return {src:"KAL",then:f.kal[1],now:r.ask,pct:r.ask/f.kal[1]-1};
+  const o=num(f.book); if(o!=null&&r.bb) return {src:"book",then:1/dec(o),now:r.bb.c,pct:r.bb.c*dec(o)-1}; return null; }
+function build(){ const out={buy:[],limit:[],moved:[],weak:[],held:[]}, bank=POS.bankroll!=null?+POS.bankroll:BANK0, SH=shares();
   for(const k of Object.keys(K.boards)){ const kb=K.boards[k], d=B[k]; if(!kb.teams||!d) continue; const C=chances(k); if(!C||C.closed) continue;
-    const vp=new Set((d.value_plays||[]).map(x=>x.name)), q=TESTED.has(k)?0.5:0.25;
-    for(const t of d.teams){ const kind=t.verdict&&t.verdict.kind; if(!(kind==="best"||kind==="value"||vp.has(t.name))) continue;
-      const mk=kb.teams[t.name]; if(!mk) continue; const p=C.p[t.name]||0, u=C.used[t.name]||0, bb=bestBook(t,d);
-      // BUY MORE (2026-12-28, user: "will the board actively tell me to buy more or sell"): the target is sized on cash + what this position
-      // cost, and what is already paid comes off it. So a bought pick leaves the Buy list, and comes back as "buy more" only when the price
-      // drops, the board's chance rises or the bankroll grows. Before, a held pick kept asking for the full stake again.
+    const vp=new Set((d.value_plays||[]).map(x=>x.name)), q=TESTED.has(k)?0.5:0.25, F=(K.first&&K.first[k])||{}, firming=boardStage(d)==="firming", byName=new Map(d.teams.map(t=>[t.name,t]));
+    for(const name of new Set([...d.teams.map(t=>t.name),...Object.keys(F)])){ const t=byName.get(name)||{name,fair_pct:0}, kind=t.verdict&&t.verdict.kind, first=F[name]||null, pick=firming&&kind==="best";
+      if(!(kind==="best"||kind==="value"||vp.has(name)||first)) continue;
+      const mk=kb.teams[name]; if(!mk) continue; const p=C.p[name]||0, u=C.used[name]||0, bb=bestBook(t,d);
+      // BUY MORE (user: "will the board actively tell me to buy more or sell"): the target is sized on cash + what this position cost, and what
+      // is already paid comes off it, so a bought pick leaves the list and returns only when the price drops, the chance rises or the bankroll grows
       const mine=POS.positions.find(x=>x.ticker===mk.t), paid=mine?mine.shares*mine.cost:0;
       const size=(u,c)=>{ const dd=1/c, f=(u*dd-1)/(dd-1); return f>0?Math.max(0,Math.floor((q*f*(bank+paid)-paid)*4)/4):0; };
-      const r={k,team:t.name,show:t.fair_pct!=null?+t.fair_pct:100*p,lg:(K.names&&K.names[k])||d.sport||k,p,u,mk,bb,ask:mk.ask,bid:mk.bid,ticker:mk.t,share:SH.tot?(SH.by[k+"|"+t.name]||0)/SH.tot:0};
-      const wide=!(mk.ask>0)||(mk.ask-mk.bid>=0.05&&(mk.ask-mk.bid)/mk.ask>=0.25);
-      if(wide){ // an offer between the buyers and the sellers: still +10% on the cautious chance, and never more than the sportsbook's price
+      const r={k,team:name,first,mine,show:t.fair_pct!=null?+t.fair_pct:100*p,lg:SHORT[k]||(K.names&&K.names[k])||d.sport||k,p,u,mk,bb,ask:mk.ask,bid:mk.bid,ticker:mk.t,share:SH.tot?(SH.by[k+"|"+name]||0)/SH.tot:0};
+      const wide=wideMk(mk.bid,mk.ask); r.wide=wide; r.cost=cost(mk.ask>0?mk.ask:0.99); r.val=p/r.cost-1; r.move=moveOf(r);
+      if(!pick){ if(first) out.moved.push(r); else if(r.val>=MINVAL&&!wide) out.weak.push(r); continue; }
+      const block=BOOKS_ONLY.has(k)?"NFL board hasn't beaten real prices":r.share>=MAXSHARE?`already ${Math.round(100*r.share)}% of your open stakes`:null;
+      if(wide){ // an offer between the buyers and the sellers: +10% on the cautious chance, never more than the sportsbook's price
         let L=null; for(let c=Math.floor((mk.bid+(mk.ask||mk.bid+0.2))/2*100);c>Math.round(mk.bid*100);c--){ if(u/cost(c/100)-1>=MINVAL&&(!bb||cost(c/100)<=bb.c)){ L=c/100; break; } }
-        r.cost=cost(mk.ask>0?mk.ask:mk.bid+0.2); r.val=p/r.cost-1;
-        if(L==null){ if(bb&&p/bb.c-1>=MINVAL) out.book.push(r); continue; }
-        r.limit=L; r.stake=size(u,cost(L)); r.sh=Math.floor(r.stake/cost(L)); r.mine=mine; if(r.stake<1){ if(mine){ r.why="you hold the full stake"; out.held.push(r); } continue; }
-        if(BOOKS_ONLY.has(k)){ r.why="NFL board hasn't beaten real prices"; out.held.push(r); }
-        else if(r.share>=MAXSHARE){ r.why=`already ${Math.round(100*r.share)}% of your open stakes`; out.held.push(r); }
-        else out.limit.push(r);
-        continue; }
-      r.cost=cost(mk.ask); r.val=p/r.cost-1; if(r.val<MINVAL&&!(bb&&p/bb.c-1>=MINVAL)) continue;
-      r.mine=mine; r.stake=size(u,r.cost); r.stakeB=size(p,r.cost); r.sh=Math.floor(r.stake/r.cost);
-      if(BOOKS_ONLY.has(k)){ if(r.val>=MINVAL){ r.why="NFL board hasn't beaten real prices"; out.held.push(r); } continue; }
-      if(bb&&bb.c<r.cost-0.0005){ out.book.push(r); continue; }
-      if(r.val<MINVAL) continue;
-      if(r.share>=MAXSHARE){ r.why=`already ${Math.round(100*r.share)}% of your open stakes`; out.held.push(r); continue; }
-      if(r.stake<1||r.sh<1){ r.why=mine?"you hold the full stake":"no value once the books' odds are mixed in"; out.held.push(r); continue; }
-      out.buy.push(r); } }
-  out.buy.sort((a,b)=>b.stake-a.stake); out.book.sort((a,b)=>b.p-a.p); out.held.sort((a,b)=>b.p-a.p); return out; }
+        if(L==null){ r.why="no price on Kalshi worth offering"; out.held.push(r); continue; }
+        r.limit=L; r.stake=size(u,cost(L)); r.sh=Math.floor(r.stake/cost(L));
+        if(block||r.stake<1){ r.why=block||(mine?"you hold the full stake":"the stake comes out under $1"); out.held.push(r); } else out.limit.push(r); continue; }
+      r.stake=size(u,r.cost); r.stakeB=size(p,r.cost); r.sh=Math.floor(r.stake/r.cost);
+      if(r.val<MINVAL){ r.why="the price has caught up"; out.held.push(r); }
+      else if(block){ r.why=block; out.held.push(r); }
+      else if(r.stake<1||r.sh<1){ r.why=mine?"you hold the full stake":"no value once the books' odds are mixed in"; out.held.push(r); }
+      else out.buy.push(r); } }
+  out.buy.sort((a,b)=>b.val-a.val); out.moved.sort((a,b)=>(b.move?b.move.pct:-9)-(a.move?a.move.pct:-9)); out.weak.sort((a,b)=>b.p-a.p); out.held.sort((a,b)=>b.p-a.p); return out; }
 
 // ---- the page: three views (Picks / Positions / All markets) in the Champions site's layout
-let VIEW="picks", OPENROW=new Set(), TO={buy:true,limit:true,book:true,held:false,pos:true,closed:false,chart:true}, MOREBOOK=false, MOREMK=new Set(), IDX={}, MSG="";
+let VIEW="picks", OPENROW=new Set(), TO={buy:true,limit:true,held:true,moved:true,weak:false,pos:true,closed:false,chart:true}, MOREMK=new Set(), IDX={}, MSG="";
 const BKC={FanDuel:["fd","FD"],DraftKings:["dk","DK"],BetMGM:["mg","MGM"],"theScore Bet":["sc","SCR"],Caesars:["cz","CZR"],Fanatics:["fa","FAN"]};
 const bchip=n=>{ const b=BKC[n]; return `<span class="bkc${b?" bk-"+b[0]:""}">${esc(b?b[1]:String(n).slice(0,3).toUpperCase())}</span>`; }, KAL=`<span class="bkc bk-ka">KAL</span>`;
 const lab=t=>`<span class="lab">${t}</span>`, pc=x=>(Math.round(x*10)/10).toFixed(1)+"%", sgn=x=>(x>=0?"+":"−")+usd(Math.abs(x));
@@ -186,31 +193,37 @@ function totals(){ let worth=0, paid=0, pays=0, ok=true; for(const p of POS.posi
 function render(){ if(!K) return; IDX={}; const R=ROWS=build(), T=totals(), bank=POS.bankroll, nOn=Object.values(K.boards).filter(b=>b.teams).length, nAll=nOn+(K.none||[]).length+(K.closed||[]).length;
   $("tabs").innerHTML=[["picks","Picks"],["positions","Positions"],["markets","All markets"]].map(([v,t])=>`<button class="tab${VIEW===v?" on":""}" onclick="setView('${v}')">${t}</button>`).join("")+`<a class="tab" href="../blueprint-dashboard/">Champions ↗</a>`;
   const gen=Object.values(B).map(d=>d&&d.generated).filter(Boolean).sort().pop(), top=R.buy[0];
-  const strip=`<div class="strip"><span class="stat"><small>Best buy</small><b>${top?`${esc(top.team)} <span class="g">+${Math.round(100*top.val)}%</span>`:"none"}</b></span><span class="stat"><small>To buy</small><b>${R.buy.length}</b></span>`
+  const strip=`<div class="strip"><span class="stat"><small>Widest gap</small><b>${top?`${esc(top.team)} <span class="g">+${Math.round(100*top.val)}%</span>`:"none"}</b></span><span class="stat"><small>To buy</small><b>${R.buy.length}</b></span>`
     +`<button class="stat" onclick="setView('positions')"><small>Positions</small><b>${T.n}</b></button><span class="stat"><small>Worth now</small><b>${T.n&&T.ok?usd(T.worth):"—"}</b></span><button class="stat" onclick="openBank()"><small>Bankroll</small><b>${bank!=null?usd(+bank):"not set"}</b></button></div>`
     +`<div class="meta"><span class="sig">Prices ${when(K.at)}</span><span>boards <b>${gen?new Date(gen).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"—"}</b></span><span><b>${nOn} of ${nAll}</b> boards on Kalshi</span>${bank==null?`<button class="chipb" onclick="openBank()">Stakes sized on ${usd(BANK0)} · set your bankroll</button>`:""}</div><div class="msg" id="msg">${MSG}</div>`;
   $("main").innerHTML=strip+(VIEW==="positions"?viewPositions(T):VIEW==="markets"?viewMarkets():viewPicks(R));
   $("side").innerHTML=sidePanel(T); }
 
-function prow(r,kind,i,rank){ const id=kind+"|"+r.k+"|"+r.team; IDX[id]=r; const open=OPENROW.has(id);
-  const kal=kind==="limit"?`<span class="mb">${Math.round(r.bid*100)}–${r.ask>0?c1(r.ask):"?"}</span>${KAL}<span class="dl">buyers – sellers</span>`:`<span class="${kind==="buy"?"mb":"m"}">${c1(r.ask)}</span>${KAL}<span class="dl">${c1(r.cost)} with fees</span>`;
-  const book=r.bb?`<span class="${kind==="book"?"mb":"m"}">${c1(r.bb.c)}</span>${bchip(r.bb.book)}<span class="dl">${fmtA(r.bb.o)}</span>`:`<span class="m">—</span>`;
+const mdy=x=>new Date(x+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}), pct0=x=>{ const v=Math.round(100*x); return (v>0?"+":v<0?"−":"")+Math.abs(v)+"%"; };
+function prow(r,kind,i,rank){ const id=kind+"|"+r.k+"|"+r.team, qid=id.replace(/'/g,"\\'"); IDX[id]=r; const open=OPENROW.has(id), m=r.move, f=r.first;
+  const kal=r.wide?`<span class="m">${Math.round(r.bid*100)}–${r.ask>0?c1(r.ask):"?"}</span>${KAL}<span class="dl">buyers – sellers</span>`:`<span class="${kind==="buy"?"mb":"m"}">${c1(r.ask)}</span>${KAL}<span class="dl">${c1(r.cost)} with fees</span>`;
+  const then=f?`<span class="m">${m?c1(m.then):f.book?esc(f.book):"—"}</span>${m&&m.src==="KAL"?KAL:m&&f.book?`<span class="bkc">BOOK</span>`:""}<span class="dl">${mdy(f.at)}${m&&m.src==="book"?" · "+esc(f.book):""}</span>`:`<span class="m">—</span>`;
+  const moved=m?`<span class="mb ${m.pct>0.02?"up":m.pct<-0.02?"r2":""}">${pct0(m.pct)}</span><span class="dl">since picked</span>`:`<span class="m">—</span>`;
   const stake=kind==="buy"||kind==="limit"?`<span class="mb">${usd(r.stake)}</span><span class="dl">${r.sh.toLocaleString("en-US")} shares · pays ${usd(r.sh)}</span>`:`<span class="m">—</span>`;
-  const tag=kind==="held"?(/^already/.test(r.why)?`${Math.round(100*r.share)}% of your stakes`:/NFL/.test(r.why)?"NFL: not a bet":/^you hold/.test(r.why)?"full stake held":"no value, cautious"):"";
-  const vd=kind==="buy"?`<span class="vd ${i===0?"best":"value"}">${r.mine?(i===0?"★ BUY MORE":"buy more"):i===0?"★ BUY":"buy"} ≤ ${c1(r.ask)} +${Math.round(100*r.val)}%</span>`:kind==="limit"?`<span class="vd trap">offer ${c1(r.limit)}</span>`:kind==="book"?`<span class="vd np">${esc(r.bb.book)} ${fmtA(r.bb.o)}</span>`:`<span class="vd fade">${esc(tag)}</span>`;
-  let det=""; if(open){ const q=TESTED.has(r.k)?"half":"a quarter";
-    if(kind==="buy") det=`The board gives <b>${esc(r.team)}</b> ${pc(r.show)} and Kalshi sells it at ${c1(r.ask)} a share (${c1(r.cost)} with fees)${r.bb?`, cheaper than ${esc(r.bb.book)} at ${c1(r.bb.c)}`:""}. The stake is ${q} of Kelly on the cautious chance of ${pc(r.p>0?r.u/r.p*r.show:100*r.u)}: <b>${usd(r.stake)}</b>. On the board alone it would be <b>${usd(r.stakeB)}</b>.${r.mk.size<r.sh?` Only ${r.mk.size.toLocaleString("en-US")} shares are for sale at this price.`:""}<div class="acts"><button class="btn sm" onclick="event.stopPropagation();bought('${id.replace(/'/g,"\\'")}')">I bought it — log it</button></div>`;
-    else if(kind==="limit") det=`Buyers offer ${c1(r.bid)} and sellers want ${r.ask>0?c1(r.ask):"nothing yet"}, so buying at the asking price is poor value. Place a limit order at <b>${c1(r.limit)}</b> for <b>${usd(r.stake)}</b> (${r.sh} shares). It may never fill.${r.bb?` ${esc(r.bb.book)}'s last price works out to ${c1(r.bb.c)} a share.`:""}<div class="acts"><button class="btn sm" onclick="event.stopPropagation();bought('${id.replace(/'/g,"\\'")}')">It filled — log it</button></div>`;
-    else if(kind==="book") det=`The same pick costs ${c1(r.bb.c)} a share at <b>${esc(r.bb.book)}</b> (${fmtA(r.bb.o)}), against ${c1(r.cost)} on Kalshi with fees. Bet it there.`;
-    else det=`${esc(r.team)} at ${c1(r.cost)} is value on the board (${pc(r.show)}), but it is held back: ${esc(r.why)}.`; }
-  return `<div class="tm${open?" open":""}" onclick="tog('${id.replace(/'/g,"\\'")}')"><span class="rk l">${rank}</span><span class="who l"><b>${esc(r.team)}</b><span>${esc(r.lg)}</span></span><span>${lab("Board")}<span class="m">${pc(r.show)}</span></span><span>${lab("Kalshi")}${kal}</span><span>${lab("Best sportsbook")}${book}</span><span>${lab("Stake")}${stake}</span><span class="l vdc">${vd}</span><span class="ch"></span></div>${open?`<div class="det">${det}</div>`:""}`; }
-function viewPicks(R){ let n=0; const rows=(L,kind)=>L.map((r,i)=>prow(r,kind,i,++n)).join(""), none=`<div class="empty">None right now.</div>`;
-  const bk=MOREBOOK?R.book:R.book.slice(0,3);
-  return `<div class="cols"><span class="l">#</span><span class="l">Team</span><span>Board</span><span>Kalshi</span><span>Best sportsbook</span><span>Stake</span><span class="l">Verdict</span><span></span></div>`
-    +tier("buy","Buy on Kalshi",R.buy.length,"value on the board, cheapest here",rows(R.buy,"buy")||`<div class="empty">Nothing to buy at these prices.</div>`)
-    +tier("limit","Needs a limit order",R.limit.length,"nobody is trading it at a fair price",rows(R.limit,"limit")||none)
-    +tier("book","Cheaper at a sportsbook",R.book.length,"same pick, better price elsewhere",(rows(bk,"book")||none)+(R.book.length>3?`<button class="more" onclick="MOREBOOK=!MOREBOOK;render()">${MOREBOOK?"show fewer":"+ "+(R.book.length-3)+" more"}</button>`:""))
-    +tier("held","Held back",R.held.length,"value on the board, not a buy for you",rows(R.held,"held")||none); }
+  const tag=/^already/.test(r.why||"")?`${Math.round(100*r.share)}% of your stakes`:/NFL/.test(r.why||"")?"NFL: not a bet":/^you hold/.test(r.why||"")?"full stake held":/caught up/.test(r.why||"")?"caught up":/no price|under \$1/.test(r.why||"")?"no fair price":"no value, cautious";
+  const vd=kind==="buy"?`<span class="vd ${i===0?"best":"value"}">${r.mine?(i===0?"★ BUY MORE":"buy more"):i===0?"★ BUY":"buy"} ≤ ${c1(r.ask)}</span><span class="dl">gap left ${pct0(r.val)}</span>`:kind==="limit"?`<span class="vd trap">offer ${c1(r.limit)}</span>`
+    :kind==="moved"?(r.p<0.01?`<span class="vd fade">fell away</span>`:f&&100*r.p<0.6*f.board?`<span class="vd fade">board dropped</span>`:r.val<0.1&&m&&m.pct>0.02?`<span class="vd value">caught up</span>`:m&&m.pct<-0.02?`<span class="vd fade">slipped</span>`:`<span class="vd np">${m&&m.pct>0.02?"moved up":"flat"}</span>`)+`<span class="dl">${r.mine?"hold yours":"don't start now"}</span>`
+    :kind==="weak"?`<span class="vd np">not a buy</span>`:`<span class="vd fade">${esc(tag)}</span>`;
+  let det=""; if(open){ const q=TESTED.has(r.k)?"half":"a quarter", b0=r.first?`It first became best value on ${mdy(f.at)}, when the board had it at ${pc(+f.board)}${f.kal&&!wideMk(f.kal[0],f.kal[1])?` and Kalshi sold it at ${c1(f.kal[1])}`:""}${f.book?` (${esc(f.book)} at the best sportsbook)`:""}. `:"";
+    const cheaper=r.bb&&r.bb.c<r.cost-0.0005?` ${esc(r.bb.book)} is a little cheaper today (${fmtA(r.bb.o)}, ${c1(r.bb.c)}).`:"";
+    if(kind==="buy") det=`${b0}The board now gives <b>${esc(r.team)}</b> ${pc(r.show)}; a share costs ${c1(r.cost)} with fees, so there is still ${pct0(r.val)} to catch up. The stake is ${q} of Kelly on the cautious chance of ${pc(r.p>0?r.u/r.p*r.show:100*r.u)}: <b>${usd(r.stake)}</b>. On the board alone it would be <b>${usd(r.stakeB)}</b>. Buy it and hold.${cheaper}${r.mk.size<r.sh?` Only ${r.mk.size.toLocaleString("en-US")} shares are for sale at this price.`:""}<div class="acts"><button class="btn sm" onclick="event.stopPropagation();bought('${qid}')">I bought it — log it</button></div>`;
+    else if(kind==="limit") det=`${b0}Buyers offer ${c1(r.bid)} and sellers want ${r.ask>0?c1(r.ask):"nothing yet"}, so don't buy at the asking price. Offer <b>${c1(r.limit)}</b> for <b>${usd(r.stake)}</b> (${r.sh} shares) as a limit order. It may never fill.<div class="acts"><button class="btn sm" onclick="event.stopPropagation();bought('${qid}')">It filled — log it</button></div>`;
+    else if(kind==="moved") det=`${b0}${r.p<0.01?"The board has since dropped it.":`The board has it at ${pc(r.show)} now${m?`, and the price is ${m.pct>0.02?"up":m.pct<-0.02?"down":"flat"} ${Math.abs(m.pct)>0.02?Math.abs(Math.round(100*m.pct))+"%":""} since`:""}.`} The time to get in was while the board was firming up. If you hold it, keep holding.`;
+    else if(kind==="weak") det=`The board calls <b>${esc(r.team)}</b> value (${pc(r.show)} against ${c1(r.cost)}), but it is ${boardStage(B[r.k])==="firming"?"not that board's best value pick":"value on a board past its firming-up stage"}. Those picks have a weak record, so there is no stake.`;
+    else det=`${b0}Best value on a firming-up board, but not a buy right now: ${esc(r.why)}.${cheaper}`; }
+  return `<div class="tm${open?" open":""}" onclick="tog('${qid}')"><span class="rk l">${rank}</span><span class="who l"><b>${esc(r.team)}</b><span>${esc(r.lg)}</span></span><span>${lab("Board now")}<span class="m">${r.p<0.001?"—":pc(r.show)}</span></span><span>${lab("When picked")}${then}</span><span>${lab("Kalshi now")}${kal}</span><span>${lab("Move")}${moved}</span><span>${lab("Stake")}${stake}</span><span class="l vdc">${vd}</span><span class="ch"></span></div>${open?`<div class="det">${det}</div>`:""}`; }
+function viewPicks(R){ let n=0; const rows=(L,kind)=>L.map((r,i)=>prow(r,kind,i,++n)).join(""), none=`<div class="empty">None right now.</div>`, M=R.moved.filter(r=>r.move), up=M.filter(r=>r.move.pct>0.02).length, dn=M.filter(r=>r.move.pct<-0.02).length;
+  return `<div class="cols"><span class="l">#</span><span class="l">Team</span><span>Board</span><span>When picked</span><span>Kalshi now</span><span>Move</span><span>Stake</span><span class="l">Verdict</span><span></span></div>`
+    +tier("buy","Catching up",R.buy.length,"best value on a firming-up board: buy and hold",rows(R.buy,"buy")||`<div class="empty">Nothing to buy. A pick shows here when a board that is still firming up names a new best value.</div>`)
+    +tier("limit","Needs a limit order",R.limit.length,"same rule, but hardly anyone is trading it",rows(R.limit,"limit")||none)
+    +(R.held.length?tier("held","Waiting",R.held.length,"best value, but not a buy right now",rows(R.held,"held")):"")
+    +tier("moved","Already moved",R.moved.length,`picked early · ${up} up, ${dn} down since`,rows(R.moved,"moved")||none)
+    +tier("weak","Weaker picks",R.weak.length,"value tags with a weak record: no stake",rows(R.weak,"weak")||none); }
 
 function spark(big){ const H=HIST.slice(-400); if(H.length<2) return ""; const v=H.map(h=>h.value), lo=Math.min(...v,...H.map(h=>h.cost)), hi=Math.max(...v,...H.map(h=>h.cost)), W=600, Ht=big?120:46, t0=Date.parse(H[0].at), t1=Date.parse(H[H.length-1].at)||t0+1;
   const X=h=>((Date.parse(h.at)-t0)/Math.max(1,t1-t0))*W, Y=y=>Ht-4-((y-lo)/Math.max(0.01,hi-lo))*(Ht-8), up=v[v.length-1]>=H[H.length-1].cost;
