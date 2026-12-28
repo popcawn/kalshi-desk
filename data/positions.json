@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-28T21:36:13.875Z",
- "bankroll": 245.28,
+ "updated": "2026-12-28T21:39:45.496Z",
+ "bankroll": 241.88,
  "positions": [
   {
    "id": "p1",
@@ -9,6 +9,15 @@
    "ticker": "KXMARMAD-27-VAN",
    "shares": 105,
    "cost": 0.045,
+   "added": "2026-12-28"
+  },
+  {
+   "id": "p2",
+   "k": "uel",
+   "team": "Benfica",
+   "ticker": "KXUEL-27-BEN",
+   "shares": 23,
+   "cost": 0.148,
    "added": "2026-12-28"
   }
  ],
