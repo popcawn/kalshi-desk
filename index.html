@@ -27,12 +27,12 @@
 *{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;color:var(--ink);background:var(--bg);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button{font-family:inherit} a{color:var(--accent)}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;min-height:48px;padding:0 28px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;min-height:48px;padding:0 28px;border-bottom:1px solid var(--line);background:var(--bg)}
 .brand{font:700 17px var(--head);letter-spacing:-.2px;margin-right:16px;color:var(--ink);text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:9px} .logo{width:24px;height:24px;flex:none}
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none} nav::-webkit-scrollbar{display:none}
 .tab{font-size:13.5px;font-weight:600;color:var(--ink2);padding:7px 12px;border-radius:8px;border:0;background:none;cursor:pointer;white-space:nowrap;text-decoration:none} .tab.on{background:var(--ink);color:var(--bg)}
 .hsp{margin-left:auto} .ib{margin-left:8px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;color:var(--ink2);font-size:16px;background:var(--panel);cursor:pointer;flex:none} .ib:disabled{opacity:.5}
-.ib.spin{animation:sp 1s linear infinite} @keyframes sp{to{transform:rotate(360deg)}}
+.ib.spin{animation:sp 1.2s steps(8) infinite;will-change:transform} @keyframes sp{to{transform:rotate(360deg)}}
 .page{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;padding:0 28px 60px;max-width:1500px;margin:0 auto}
 .strip{display:flex;gap:4px 24px;flex-wrap:wrap;align-items:baseline;margin:14px 0 6px}
 .stat{display:flex;align-items:baseline;gap:7px} .stat small{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);white-space:nowrap} .stat b{font:700 16px var(--head);letter-spacing:-.1px;white-space:nowrap} .stat .g{color:var(--good)} button.stat{background:none;border:0;padding:0;color:inherit;cursor:pointer}
@@ -96,6 +96,7 @@ try{ const th=localStorage.getItem("bp_theme"); if(th==="light"||th==="dark") do
    SELL RULE: hold to the end. Eight buy/sell rules on 18 seasons (baseball-blueprint/study/buy-sell-test2.py): none beat holding. */
 const REPO="popcawn/kalshi-desk", SITE="https://popcawn.github.io/blueprint-dashboard/data/";
 const TESTED=new Set(["nba","nhl","mlb","cbb"]), BOOKS_ONLY=new Set(["nfl"]), POST=["playoffs","done","finals","post-season","knockouts"];
+let RFWAIT=6000, RFTRIES=25;   // refresh: look every 6 seconds, give up after 2.5 minutes
 const MINVAL=0.10, MAXSHARE=0.20, BANK0=100;
 let K=null, POS={updated:null,bankroll:null,positions:[],closed:[]}, HIST=[], B={}, SLIPS=null, ROWS=null;
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -106,8 +107,8 @@ const cost=a=>a+(K&&K.fee||0.07)*a*(1-a);          // what one share costs with 
 const say=(h)=>{ MSG=h||""; const e=$("msg"); if(e) e.innerHTML=MSG; };
 async function getJ(u){ const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error(u+" "+r.status); return r.json(); }
 
-async function load(){
-  try{ K=await getJ("data/kalshi.json"); }catch(e){ $("main").innerHTML='<div class="msg" style="margin-top:20px"><span class="r">Could not read the price file.</span> Press the refresh button.</div>'; return; }
+async function load(fresh){
+  try{ K=fresh||await getJ("data/kalshi.json"); }catch(e){ $("main").innerHTML='<div class="msg" style="margin-top:20px"><span class="r">Could not read the price file.</span> Press the refresh button.</div>'; return; }
   let remote=null; try{ remote=await getJ("data/positions.json"); }catch(e){}
   let local=null; try{ local=JSON.parse(localStorage.getItem("kd_pos")||"null"); }catch(e){}
   // right after a save GitHub Pages can serve the old file for a minute -- keep whichever copy is newer
@@ -306,12 +307,18 @@ async function save(change){ const t=tok(), url=`https://api.github.com/repos/${
     if(r.ok){ POS=next; try{ localStorage.setItem("kd_pos",JSON.stringify(POS)); }catch(e){} render(); say('<span class="g">Saved.</span>'); return; }
     if(r.status===409) continue; if(r.status===401||r.status===403||r.status===404){ here(NEED); return; } throw new Error(`GitHub said ${r.status}`); }
   throw new Error("GitHub kept changing under the save. Try again."); }
-async function refresh(){ if(!tok()){ openTok(); return; } const b=$("rf"), was=K&&K.at; b.disabled=true; b.classList.add("spin"); const done=()=>{ done(); b.classList.remove("spin"); }; say("Asking for fresh prices…");
+// (2026-12-28, user: "board not refreshing, and freezes my pc") the redesign's done() called itself, so a refresh never ended: every poll
+// after the new prices arrived reloaded all the boards and crashed again, for four minutes. Now it stops at the first new price file, has one
+// exit, and reads that file straight from GitHub (the website copy follows a minute or two later).
+let RFBUSY=false;
+async function freshPrices(){ const r=await fetch(`https://api.github.com/repos/${REPO}/contents/data/kalshi.json?ref=main&t=${Date.now()}`,{headers:{Authorization:`Bearer ${tok()}`,Accept:"application/vnd.github.raw+json"},cache:"no-store"}); if(!r.ok) throw new Error("GitHub "+r.status); return r.json(); }
+async function refresh(){ if(RFBUSY) return; if(!tok()){ openTok(); return; } RFBUSY=true; const b=$("rf"), was=(K&&K.at)||""; b.disabled=true; b.classList.add("spin"); say("Asking for fresh prices…");
   try{ const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/prices.yml/dispatches`,{method:"POST",headers:{Authorization:`Bearer ${tok()}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({ref:"main"})});
-    if(r.status!==204){ say(`<span class="r">${r.status===401||r.status===403||r.status===404?"The token can't start the price job. It needs popcawn/kalshi-desk with Actions: read and write.":"GitHub said "+r.status}</span>`); done(); return; }
-    say("Fetching prices. This takes about a minute…");
-    for(let i=0;i<30;i++){ await new Promise(z=>setTimeout(z,8000)); try{ const k=await getJ("data/kalshi.json"); if(k.at!==was){ await load(); say('<span class="g">Prices updated.</span>'); done(); return; } }catch(e){} }
-    say("Still waiting on the price job. Reload the page in a minute.");
-  }catch(e){ say('<span class="r">Network error.</span>'); } done(); }
+    if(r.status!==204){ say(`<span class="r">${r.status===401||r.status===403||r.status===404?"The token can't start the price job. It needs popcawn/kalshi-desk with Actions: read and write.":"GitHub said "+r.status}</span>`); return; }
+    say("Fetching prices. This takes about a minute…"); let k=null;
+    for(let i=0;i<RFTRIES&&!k;i++){ await new Promise(z=>setTimeout(z,RFWAIT)); try{ const x=await freshPrices(); if(x&&x.at&&x.at>was) k=x; }catch(e){} }
+    if(!k){ say("The price job is taking longer than usual. Try again in a minute."); return; }
+    await load(k); say(`<span class="g">Prices updated ${when(k.at)}.</span>`);
+  }catch(e){ say('<span class="r">Could not refresh: '+esc(e.message||e)+'</span>'); } finally{ RFBUSY=false; b.disabled=false; b.classList.remove("spin"); } }
 load();
 </script></body></html>
